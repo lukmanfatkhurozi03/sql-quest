@@ -1,0 +1,349 @@
+import { create } from 'zustand';
+import { LEVELS } from '@/data/curriculum';
+import { sfx } from '@/lib/audio/sfx';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase/client';
+import type { LeaderboardEntry, LevelProgress, PlayerProfile } from '@/types/game';
+
+const GUEST_STORAGE_KEY = 'sql_quest_guest_state_v1';
+
+interface GuestPersistedState {
+  profile: PlayerProfile;
+  progress: Record<string, LevelProgress>;
+  unlockedBadges: string[];
+}
+
+function getTodayStr(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function createDefaultGuestState(): GuestPersistedState {
+  return {
+    profile: {
+      id: 'guest-local',
+      username: 'AnalisTamu',
+      avatarId: 'boy_glasses',
+      totalXp: 0,
+      totalStars: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      lastPlayedDate: null,
+      isGuest: true,
+    },
+    progress: {},
+    unlockedBadges: [],
+  };
+}
+
+function loadGuestState(): GuestPersistedState {
+  if (typeof window === 'undefined') return createDefaultGuestState();
+  try {
+    const raw = window.localStorage.getItem(GUEST_STORAGE_KEY);
+    if (!raw) return createDefaultGuestState();
+    const parsed = JSON.parse(raw) as GuestPersistedState;
+    return {
+      profile: { ...createDefaultGuestState().profile, ...parsed.profile, isGuest: true },
+      progress: parsed.progress ?? {},
+      unlockedBadges: parsed.unlockedBadges ?? [],
+    };
+  } catch {
+    return createDefaultGuestState();
+  }
+}
+
+function saveGuestState(state: GuestPersistedState) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(state));
+}
+
+function evaluateBadges(
+  progress: Record<string, LevelProgress>,
+  currentStreak: number,
+): string[] {
+  const badges: string[] = [];
+  const completedIds = new Set(
+    Object.values(progress)
+      .filter((p) => p.status === 'completed')
+      .map((p) => p.levelId),
+  );
+  const threeStarCount = Object.values(progress).filter((p) => p.stars === 3).length;
+
+  if (completedIds.size >= 1) badges.push('first_query');
+
+  const ch1Ids = LEVELS.filter((l) => l.chapterId === 'ch-1').map((l) => l.id);
+  if (ch1Ids.every((id) => completedIds.has(id))) badges.push('classroom_master');
+
+  const ch2Ids = LEVELS.filter((l) => l.chapterId === 'ch-2').map((l) => l.id);
+  if (ch2Ids.every((id) => completedIds.has(id))) badges.push('cafe_master');
+
+  const ch3Ids = LEVELS.filter((l) => l.chapterId === 'ch-3').map((l) => l.id);
+  if (ch3Ids.every((id) => completedIds.has(id))) badges.push('analyst_master');
+
+  if (threeStarCount >= 3) badges.push('perfect_3_stars');
+  if (currentStreak >= 3) badges.push('streak_3_days');
+  if (completedIds.size >= LEVELS.length) badges.push('sql_champion');
+
+  return badges;
+}
+
+const DEMO_RIVALS: Omit<LeaderboardEntry, 'rank'>[] = [
+  { username: 'NadiaSQL', avatarId: 'girl_bob', totalXp: 1920, totalStars: 41, currentStreak: 12 },
+  { username: 'RakaQuery', avatarId: 'boy_glasses', totalXp: 1580, totalStars: 36, currentStreak: 8 },
+  { username: 'CitraData', avatarId: 'girl_ponytail', totalXp: 1210, totalStars: 29, currentStreak: 6 },
+  { username: 'EkoWindowFn', avatarId: 'boy_curly', totalXp: 890, totalStars: 22, currentStreak: 4 },
+  { username: 'BudiJoin', avatarId: 'boy_cap', totalXp: 540, totalStars: 14, currentStreak: 3 },
+  { username: 'DewiAnalyst', avatarId: 'girl_ponytail', totalXp: 280, totalStars: 8, currentStreak: 2 },
+];
+
+interface GameStoreState {
+  profile: PlayerProfile;
+  progress: Record<string, LevelProgress>;
+  unlockedBadges: string[];
+  muted: boolean;
+  authLoading: boolean;
+  initAuth: () => Promise<void>;
+  toggleMute: () => void;
+  updateLocalProfile: (patch: { username?: string; avatarId?: string }) => Promise<void>;
+  recordLevelCompletion: (params: {
+    levelId: string;
+    sql: string;
+    stars: number;
+    baseXp: number;
+    attempts: number;
+    hintsUsed: number;
+  }) => Promise<{ xpDelta: number; newlyUnlockedBadges: string[] }>;
+  signOut: () => Promise<void>;
+  fetchLeaderboard: () => Promise<LeaderboardEntry[]>;
+}
+
+const initialGuest = loadGuestState();
+
+export const useGameStore = create<GameStoreState>((set, get) => ({
+  profile: initialGuest.profile,
+  progress: initialGuest.progress,
+  unlockedBadges: initialGuest.unlockedBadges,
+  muted: sfx.isMuted(),
+  authLoading: isSupabaseConfigured,
+
+  toggleMute: () => {
+    const next = !get().muted;
+    sfx.setMuted(next);
+    set({ muted: next });
+  },
+
+  initAuth: async () => {
+    if (!supabase) {
+      set({ authLoading: false });
+      return;
+    }
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.user) {
+        const guest = loadGuestState();
+        set({
+          profile: guest.profile,
+          progress: guest.progress,
+          unlockedBadges: guest.unlockedBadges,
+          authLoading: false,
+        });
+        return;
+      }
+
+      const uid = session.user.id;
+      const [{ data: prof }, { data: progRows }, { data: badgeRows }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        supabase.from('user_level_progress').select('*').eq('user_id', uid),
+        supabase.from('user_badges').select('badge_id').eq('user_id', uid),
+      ]);
+
+      const progressMap: Record<string, LevelProgress> = {};
+      for (const row of progRows ?? []) {
+        progressMap[row.level_id] = {
+          levelId: row.level_id,
+          status: row.status,
+          stars: row.stars,
+          bestSql: row.best_sql ?? '',
+          attemptsCount: row.attempts_count,
+          hintsUsed: row.hints_used,
+          xpEarned: row.xp_earned,
+          completedAt: row.completed_at ?? undefined,
+        };
+      }
+
+      set({
+        profile: {
+          id: uid,
+          username: prof?.username ?? session.user.email?.split('@')[0] ?? 'Analis',
+          avatarId: prof?.avatar_id ?? 'boy_glasses',
+          totalXp: prof?.total_xp ?? 0,
+          totalStars: prof?.total_stars ?? 0,
+          currentStreak: prof?.current_streak ?? 0,
+          longestStreak: prof?.longest_streak ?? 0,
+          lastPlayedDate: prof?.last_played_date ?? null,
+          isGuest: false,
+        },
+        progress: progressMap,
+        unlockedBadges: (badgeRows ?? []).map((b) => b.badge_id),
+        authLoading: false,
+      });
+    } catch {
+      set({ authLoading: false });
+    }
+  },
+
+  updateLocalProfile: async (patch) => {
+    const state = get();
+    const updatedProfile: PlayerProfile = {
+      ...state.profile,
+      ...(patch.username ? { username: patch.username.trim() } : {}),
+      ...(patch.avatarId ? { avatarId: patch.avatarId } : {}),
+    };
+    set({ profile: updatedProfile });
+
+    if (updatedProfile.isGuest) {
+      saveGuestState({
+        profile: updatedProfile,
+        progress: state.progress,
+        unlockedBadges: state.unlockedBadges,
+      });
+    } else if (supabase) {
+      await supabase
+        .from('profiles')
+        .update({
+          username: updatedProfile.username,
+          avatar_id: updatedProfile.avatarId,
+        })
+        .eq('id', updatedProfile.id);
+    }
+  },
+
+  recordLevelCompletion: async ({ levelId, sql, stars, baseXp, attempts, hintsUsed }) => {
+    const state = get();
+    const prev = state.progress[levelId];
+    const newXpForLevel = baseXp + stars * 15;
+    const prevStars = prev?.stars ?? 0;
+    const prevXp = prev?.xpEarned ?? 0;
+    const deltaStars = Math.max(0, stars - prevStars);
+    const deltaXp = Math.max(0, newXpForLevel - prevXp);
+
+    const today = getTodayStr();
+    const lastDate = state.profile.lastPlayedDate;
+    let nextStreak = state.profile.currentStreak;
+    if (!lastDate) {
+      nextStreak = 1;
+    } else if (lastDate !== today) {
+      const diffDays = Math.round(
+        (new Date(today).getTime() - new Date(lastDate).getTime()) / (1000 * 60 * 60 * 24),
+      );
+      nextStreak = diffDays === 1 ? nextStreak + 1 : 1;
+    }
+    const longestStreak = Math.max(state.profile.longestStreak, nextStreak);
+
+    const updatedProgress: Record<string, LevelProgress> = {
+      ...state.progress,
+      [levelId]: {
+        levelId,
+        status: 'completed',
+        stars: Math.max(prevStars, stars),
+        bestSql: stars >= prevStars ? sql : (prev?.bestSql ?? sql),
+        attemptsCount: (prev?.attemptsCount ?? 0) + attempts,
+        hintsUsed: prev ? Math.min(prev.hintsUsed, hintsUsed) : hintsUsed,
+        xpEarned: Math.max(prevXp, newXpForLevel),
+        completedAt: prev?.completedAt ?? new Date().toISOString(),
+      },
+    };
+
+    const nextBadges = evaluateBadges(updatedProgress, nextStreak);
+    const newlyUnlockedBadges = nextBadges.filter((b) => !state.unlockedBadges.includes(b));
+
+    const updatedProfile: PlayerProfile = {
+      ...state.profile,
+      totalXp: state.profile.totalXp + deltaXp,
+      totalStars: state.profile.totalStars + deltaStars,
+      currentStreak: nextStreak,
+      longestStreak,
+      lastPlayedDate: today,
+    };
+
+    set({
+      profile: updatedProfile,
+      progress: updatedProgress,
+      unlockedBadges: nextBadges,
+    });
+
+    if (updatedProfile.isGuest) {
+      saveGuestState({
+        profile: updatedProfile,
+        progress: updatedProgress,
+        unlockedBadges: nextBadges,
+      });
+    } else if (supabase) {
+      await supabase.rpc('complete_level', {
+        p_level_id: levelId,
+        p_sql: sql,
+        p_attempts: attempts,
+        p_hints_used: hintsUsed,
+      });
+      await supabase.from('submissions').insert({
+        user_id: updatedProfile.id,
+        level_id: levelId,
+        submitted_sql: sql,
+        is_correct: true,
+        feedback_type: 'correct',
+      });
+    }
+
+    return { xpDelta: deltaXp, newlyUnlockedBadges };
+  },
+
+  signOut: async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    const guest = loadGuestState();
+    set({
+      profile: guest.profile,
+      progress: guest.progress,
+      unlockedBadges: guest.unlockedBadges,
+    });
+  },
+
+  fetchLeaderboard: async () => {
+    const state = get();
+    if (supabase && !state.profile.isGuest) {
+      const { data } = await supabase.rpc('get_leaderboard', { p_limit: 50 });
+      if (data && Array.isArray(data) && data.length > 0) {
+        return data.map((row: Record<string, unknown>) => ({
+          rank: Number(row.rank),
+          username: String(row.username),
+          avatarId: String(row.avatar_id),
+          totalXp: Number(row.total_xp),
+          totalStars: Number(row.total_stars),
+          currentStreak: Number(row.current_streak),
+          isCurrentUser: Boolean(row.is_current_user),
+        }));
+      }
+    }
+
+    // Mode Guest / Demo: gabungkan pemain lokal dengan daftar rival demo
+    const combined = [
+      ...DEMO_RIVALS.map((r) => ({ ...r, isCurrentUser: false })),
+      {
+        username: `${state.profile.username} (Kamu)`,
+        avatarId: state.profile.avatarId,
+        totalXp: state.profile.totalXp,
+        totalStars: state.profile.totalStars,
+        currentStreak: state.profile.currentStreak,
+        isCurrentUser: true,
+      },
+    ].sort((a, b) => b.totalXp - a.totalXp || b.totalStars - a.totalStars);
+
+    return combined.map((entry, idx) => ({
+      ...entry,
+      rank: idx + 1,
+    }));
+  },
+}));

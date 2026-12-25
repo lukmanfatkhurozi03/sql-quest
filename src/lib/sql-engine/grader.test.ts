@@ -1,0 +1,115 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PGlite } from '@electric-sql/pglite';
+import { LEVELS } from '@/data/curriculum';
+import { calculateStars, gradeQueryResult } from './grader';
+import { bindQueryToScene } from './scene-binder';
+import type { QueryResultData } from '@/types/game';
+
+let db: PGlite;
+
+async function runSqlDirect(setupSql: string, querySql: string): Promise<QueryResultData> {
+  await db.exec(`
+    DROP SCHEMA IF EXISTS quest_test CASCADE;
+    CREATE SCHEMA quest_test;
+    SET search_path TO quest_test;
+  `);
+  await db.exec(setupSql);
+  const res = await db.query<Record<string, unknown>>(querySql);
+  const columns = res.fields.map((f) => f.name);
+  const rows = res.rows.map((row) => {
+    const clean: Record<string, unknown> = {};
+    for (const col of columns) {
+      const val = row[col];
+      clean[col] = typeof val === 'bigint' ? Number(val) : val;
+    }
+    return clean;
+  });
+  return {
+    columns,
+    rows,
+    rowCount: rows.length,
+    truncated: false,
+    executionTimeMs: 1,
+  };
+}
+
+describe('SQL Quest Grader & Scene Binder', () => {
+  beforeAll(async () => {
+    db = await PGlite.create();
+  }, 30000);
+
+  afterAll(async () => {
+    await db?.close();
+  });
+
+  it('calculates 1-3 stars accurately based on attempts and hints', () => {
+    expect(calculateStars(1, 0)).toBe(3);
+    expect(calculateStars(2, 0)).toBe(3);
+    expect(calculateStars(3, 0)).toBe(2);
+    expect(calculateStars(2, 1)).toBe(2);
+    expect(calculateStars(4, 2)).toBe(1);
+  });
+
+  it('triggers too_many_rows and moves all 5 students forward when WHERE is omitted', async () => {
+    const level1 = LEVELS[0];
+    const actual = await runSqlDirect(level1.setupSql, 'SELECT name FROM students;');
+    const expected = await runSqlDirect(level1.setupSql, level1.solutionSql);
+
+    const grading = gradeQueryResult({
+      actual,
+      expected,
+      config: level1.gradingConfig,
+      visualMode: level1.sceneConfig.visualMode,
+      attempts: 1,
+      hintsUsed: 0,
+    });
+
+    expect(grading.isCorrect).toBe(false);
+    expect(grading.feedbackType).toBe('too_many_rows');
+
+    const sceneState = bindQueryToScene({
+      scene: level1.sceneConfig,
+      result: actual,
+      grading,
+    });
+    expect(sceneState.selectedEntityIds).toHaveLength(5);
+    expect(sceneState.expression).toBe('confused');
+  });
+
+  it('validates ALL 15 curriculum levels setupSql + solutionSql on PGlite', async () => {
+    for (const level of LEVELS) {
+      const actual = await runSqlDirect(level.setupSql, level.solutionSql);
+      const grading = gradeQueryResult({
+        actual,
+        expected: actual,
+        config: level.gradingConfig,
+        visualMode: level.sceneConfig.visualMode,
+        attempts: 1,
+        hintsUsed: 0,
+      });
+
+      expect(grading.isCorrect, `Level ${level.slug} failed grading`).toBe(true);
+      expect(grading.starsEarned).toBe(3);
+
+      const bound = bindQueryToScene({
+        scene: level.sceneConfig,
+        result: actual,
+        grading,
+      });
+      expect(bound.expression).toBe('happy');
+      if (level.sceneConfig.visualMode === 'highlight_entities') {
+        expect(
+          bound.selectedEntityIds.length,
+          `Level ${level.slug} highlighted 0 entities`,
+        ).toBeGreaterThan(0);
+      } else if (level.sceneConfig.visualMode === 'podium_rank') {
+        expect(bound.podiumOrder.length, `Level ${level.slug} podium empty`).toBe(3);
+      } else if (level.sceneConfig.visualMode === 'scoreboard_metric') {
+        expect(
+          bound.scoreboardEntries.length,
+          `Level ${level.slug} scoreboard empty`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+});
