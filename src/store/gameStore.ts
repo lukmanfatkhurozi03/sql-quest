@@ -78,7 +78,7 @@ function evaluateBadges(
   const ch3Ids = LEVELS.filter((l) => l.chapterId === 'ch-3').map((l) => l.id);
   if (ch3Ids.every((id) => completedIds.has(id))) badges.push('analyst_master');
 
-  if (threeStarCount >= 3) badges.push('perfect_3_stars');
+  if (threeStarCount >= 5) badges.push('perfect_3_stars');
   if (currentStreak >= 3) badges.push('streak_3_days');
   if (completedIds.size >= LEVELS.length) badges.push('sql_champion');
 

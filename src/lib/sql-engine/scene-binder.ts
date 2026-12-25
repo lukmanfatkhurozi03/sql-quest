@@ -98,6 +98,17 @@ export function bindQueryToScene(params: {
         label: scene.metricLabel || col,
         value: formatNumberId(result.rows[0][col]),
       });
+    } else if (
+      result.rows.length === 1 &&
+      result.columns.length > 1 &&
+      result.columns.every((c) => !Number.isNaN(Number(result.rows[0][c])))
+    ) {
+      for (const col of result.columns) {
+        scoreboardEntries.push({
+          label: col,
+          value: formatNumberId(result.rows[0][col]),
+        });
+      }
     } else {
       for (const row of result.rows.slice(0, 6)) {
         const [firstCol, secondCol] = result.columns;

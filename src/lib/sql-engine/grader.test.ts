@@ -51,7 +51,8 @@ describe('SQL Quest Grader & Scene Binder', () => {
     expect(calculateStars(4, 2)).toBe(1);
   });
 
-  it('provides a distinct pre-room tutorial for all 15 levels', () => {
+  it('provides a distinct pre-room tutorial for all 36 levels', () => {
+    expect(LEVELS).toHaveLength(36);
     for (const level of LEVELS) {
       const tut = LEVEL_TUTORIALS[level.id];
       expect(tut, `Missing tutorial for ${level.id}`).toBeDefined();
@@ -62,15 +63,15 @@ describe('SQL Quest Grader & Scene Binder', () => {
   });
 
   it('triggers too_many_rows and moves all 5 students forward when WHERE is omitted', async () => {
-    const level1 = LEVELS[0];
-    const actual = await runSqlDirect(level1.setupSql, 'SELECT name FROM students;');
-    const expected = await runSqlDirect(level1.setupSql, level1.solutionSql);
+    const levelWhere = LEVELS.find((l) => l.slug === 'ch1-panggil-juara')!;
+    const actual = await runSqlDirect(levelWhere.setupSql, 'SELECT name FROM students;');
+    const expected = await runSqlDirect(levelWhere.setupSql, levelWhere.solutionSql);
 
     const grading = gradeQueryResult({
       actual,
       expected,
-      config: level1.gradingConfig,
-      visualMode: level1.sceneConfig.visualMode,
+      config: levelWhere.gradingConfig,
+      visualMode: levelWhere.sceneConfig.visualMode,
       attempts: 1,
       hintsUsed: 0,
     });
@@ -79,7 +80,7 @@ describe('SQL Quest Grader & Scene Binder', () => {
     expect(grading.feedbackType).toBe('too_many_rows');
 
     const sceneState = bindQueryToScene({
-      scene: level1.sceneConfig,
+      scene: levelWhere.sceneConfig,
       result: actual,
       grading,
     });
@@ -87,7 +88,7 @@ describe('SQL Quest Grader & Scene Binder', () => {
     expect(sceneState.expression).toBe('confused');
   });
 
-  it('validates ALL 15 curriculum levels setupSql + solutionSql on PGlite', async () => {
+  it('validates ALL 36 curriculum levels setupSql + solutionSql on PGlite', async () => {
     for (const level of LEVELS) {
       const actual = await runSqlDirect(level.setupSql, level.solutionSql);
       const grading = gradeQueryResult({

@@ -286,7 +286,7 @@ BEGIN
     v_unlocked_badges := array_append(v_unlocked_badges, 'first_query');
   END IF;
 
-  IF v_three_star_count >= 3 THEN
+  IF v_three_star_count >= 5 THEN
     INSERT INTO public.user_badges (user_id, badge_id) VALUES (v_uid, 'perfect_3_stars') ON CONFLICT DO NOTHING;
     v_unlocked_badges := array_append(v_unlocked_badges, 'perfect_3_stars');
   END IF;
@@ -296,7 +296,7 @@ BEGIN
     v_unlocked_badges := array_append(v_unlocked_badges, 'streak_3_days');
   END IF;
 
-  IF v_completed_count >= 15 THEN
+  IF v_completed_count >= 36 THEN
     INSERT INTO public.user_badges (user_id, badge_id) VALUES (v_uid, 'sql_champion') ON CONFLICT DO NOTHING;
     v_unlocked_badges := array_append(v_unlocked_badges, 'sql_champion');
   END IF;

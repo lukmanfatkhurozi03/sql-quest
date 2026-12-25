@@ -137,8 +137,8 @@ export function WorldMapPage() {
                 </div>
               </div>
 
-              {/* Level Nodes Grid */}
-              <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
+              {/* Level Nodes Grid — 4 columns on desktop fits 12 levels in 3 crisp rows */}
+              <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
                 {chapterLevels.map((lvl) => {
                   const prog = progress[lvl.id];
                   const isDone = prog?.status === 'completed';

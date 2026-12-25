@@ -61,7 +61,7 @@ export function LandingPage() {
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Magnetic className="w-full sm:w-auto">
               <Link
-                to="/play/ch1-panggil-juara"
+                to="/play/ch1-absen-kelas"
                 onClick={() => sfx.playClick()}
                 className="neo-btn-accent inline-flex min-h-[50px] w-full items-center justify-center gap-2 px-6 py-3 text-sm font-black tracking-wide uppercase sm:w-auto"
               >
@@ -74,7 +74,7 @@ export function LandingPage() {
               onClick={() => sfx.playClick()}
               className="neo-btn-primary inline-flex min-h-[50px] items-center justify-center gap-2 px-5 py-3 text-sm font-black tracking-wide uppercase"
             >
-              Peta 15 Misi
+              Peta 36 Misi
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -204,7 +204,7 @@ export function LandingPage() {
             </h2>
           </div>
           <span className="neo-badge bg-[var(--color-card)] px-3 py-1 font-mono text-xs font-extrabold text-[var(--color-foreground)]">
-            15 MISI + 15 TUTORIAL
+            36 MISI + 36 TUTORIAL
           </span>
         </div>
 
@@ -215,27 +215,27 @@ export function LandingPage() {
               icon: GraduationCap,
               headerBg: 'bg-[#b8f229] text-[#141414]',
               title: 'Ruang Kelas',
-              desc: 'Panggil 5 murid yang tepat ke depan kelas & podium memakai SELECT, WHERE, IN, AND, ORDER BY, dan LIKE.',
-              slug: '/play/ch1-panggil-juara',
-              tag: 'PEMULA • 5 MISI',
+              desc: 'Latih SELECT, seluruh operator WHERE (=, !=, >, <=, BETWEEN, IN, AND), ORDER BY ASC/DESC, LIMIT, OFFSET, dan LIKE.',
+              slug: '/play/ch1-absen-kelas',
+              tag: 'PEMULA • 12 MISI',
             },
             {
               num: '02',
               icon: Coffee,
               headerBg: 'bg-[#ff9f1c] text-[#141414]',
               title: 'Kafe Kampus',
-              desc: 'Hitung omzet, menu terlaris, dan rata-rata harga kafe dengan SUM, COUNT, AVG, GROUP BY & HAVING.',
-              slug: '/play/ch2-total-omzet',
-              tag: 'MENENGAH • 5 MISI',
+              desc: 'Latih DISTINCT, COUNT, SUM, SUM+WHERE, MIN/MAX, AVG/ROUND, GROUP BY multi-kasus, serta HAVING SUM & COUNT.',
+              slug: '/play/ch2-distinct-hari',
+              tag: 'MENENGAH • 12 MISI',
             },
             {
               num: '03',
               icon: Briefcase,
               headerBg: 'bg-[#ff5e7e] text-[#141414]',
               title: 'Kantor Startup',
-              desc: 'Pecahkan kasus Data Analyst nyata: INNER JOIN, CTE (WITH), Window Function RANK(), dan Funnel Konversi.',
+              desc: 'Pecahkan kasus Data Analyst nyata: INNER/LEFT JOIN, 3-Table JOIN, CASE WHEN, Subquery, CTE, RANK/PARTITION BY & Funnel.',
               slug: '/play/ch3-join-divisi',
-              tag: 'LANJUTAN • 5 MISI',
+              tag: 'LANJUTAN • 12 MISI',
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -285,7 +285,7 @@ export function LandingPage() {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded border-2 border-[#141414] bg-[#b8f229] px-3 py-1 font-mono text-xs font-black text-[#141414] uppercase shadow-[3px_3px_0px_0px_#141414]">
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-              45 BINTANG • 7 BADGES • LEADERBOARD
+              108 BINTANG • 7 BADGES • LEADERBOARD
             </div>
             <h2 className="mt-3 font-display text-2xl font-bold uppercase sm:text-3xl">
               Siap Naik Pangkat Jadi Chief Data Officer?
