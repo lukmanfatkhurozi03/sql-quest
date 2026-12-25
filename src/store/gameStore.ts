@@ -85,15 +85,6 @@ function evaluateBadges(
   return badges;
 }
 
-const DEMO_RIVALS: Omit<LeaderboardEntry, 'rank'>[] = [
-  { username: 'NadiaSQL', avatarId: 'girl_bob', totalXp: 1920, totalStars: 41, currentStreak: 12 },
-  { username: 'RakaQuery', avatarId: 'boy_glasses', totalXp: 1580, totalStars: 36, currentStreak: 8 },
-  { username: 'CitraData', avatarId: 'girl_ponytail', totalXp: 1210, totalStars: 29, currentStreak: 6 },
-  { username: 'EkoWindowFn', avatarId: 'boy_curly', totalXp: 890, totalStars: 22, currentStreak: 4 },
-  { username: 'BudiJoin', avatarId: 'boy_cap', totalXp: 540, totalStars: 14, currentStreak: 3 },
-  { username: 'DewiAnalyst', avatarId: 'girl_ponytail', totalXp: 280, totalStars: 8, currentStreak: 2 },
-];
-
 interface GameStoreState {
   profile: PlayerProfile;
   progress: Record<string, LevelProgress>;
@@ -281,7 +272,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         unlockedBadges: nextBadges,
       });
     } else if (supabase) {
-      await supabase.rpc('complete_level', {
+      const { data: rpcData } = await supabase.rpc('complete_level', {
         p_level_id: levelId,
         p_sql: sql,
         p_attempts: attempts,
@@ -294,28 +285,46 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         is_correct: true,
         feedback_type: 'correct',
       });
+      if (rpcData && typeof rpcData === 'object') {
+        const res = rpcData as Record<string, unknown>;
+        if (typeof res.total_xp === 'number' && typeof res.total_stars === 'number') {
+          set((s) => ({
+            profile: {
+              ...s.profile,
+              totalXp: Number(res.total_xp),
+              totalStars: Number(res.total_stars),
+              currentStreak:
+                typeof res.current_streak === 'number'
+                  ? Number(res.current_streak)
+                  : s.profile.currentStreak,
+            },
+          }));
+        }
+      }
     }
 
     return { xpDelta: deltaXp, newlyUnlockedBadges };
   },
 
   signOut: async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
-    const guest = loadGuestState();
+    const guest = createDefaultGuestState();
+    saveGuestState(guest);
     set({
       profile: guest.profile,
       progress: guest.progress,
       unlockedBadges: guest.unlockedBadges,
     });
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
   },
 
   fetchLeaderboard: async () => {
     const state = get();
-    if (supabase && !state.profile.isGuest) {
-      const { data } = await supabase.rpc('get_leaderboard', { p_limit: 50 });
-      if (data && Array.isArray(data) && data.length > 0) {
+    // Jika Supabase aktif, selalu tampilkan data pemain asli dari Supabase (baik login maupun guest)
+    if (supabase) {
+      const { data, error } = await supabase.rpc('get_leaderboard', { p_limit: 50 });
+      if (!error && Array.isArray(data)) {
         return data.map((row: Record<string, unknown>) => ({
           rank: Number(row.rank),
           username: String(row.username),
@@ -323,15 +332,15 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           totalXp: Number(row.total_xp),
           totalStars: Number(row.total_stars),
           currentStreak: Number(row.current_streak),
-          isCurrentUser: Boolean(row.is_current_user),
+          isCurrentUser: !state.profile.isGuest && Boolean(row.is_current_user),
         }));
       }
     }
 
-    // Mode Guest / Demo: gabungkan pemain lokal dengan daftar rival demo
-    const combined = [
-      ...DEMO_RIVALS.map((r) => ({ ...r, isCurrentUser: false })),
+    // Fallback offline murni jika tidak terhubung Supabase
+    return [
       {
+        rank: 1,
         username: `${state.profile.username} (Kamu)`,
         avatarId: state.profile.avatarId,
         totalXp: state.profile.totalXp,
@@ -339,11 +348,6 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         currentStreak: state.profile.currentStreak,
         isCurrentUser: true,
       },
-    ].sort((a, b) => b.totalXp - a.totalXp || b.totalStars - a.totalStars);
-
-    return combined.map((entry, idx) => ({
-      ...entry,
-      rank: idx + 1,
-    }));
+    ];
   },
 }));

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import {
   Briefcase,
   Check,
@@ -45,6 +46,7 @@ function BadgeIcon({ icon }: { icon: BadgeDefinition['icon'] }) {
 }
 
 export function ProfilePage() {
+  const navigate = useNavigate();
   const profile = useGameStore((s) => s.profile);
   const progress = useGameStore((s) => s.progress);
   const unlockedBadges = useGameStore((s) => s.unlockedBadges);
@@ -53,6 +55,17 @@ export function ProfilePage() {
 
   const [usernameInput, setUsernameInput] = useState(profile.username);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  // Sinkronkan input username jika profile berubah (login / keluar)
+  useEffect(() => {
+    setUsernameInput(profile.username);
+  }, [profile.username]);
+
+  const handleSignOut = async () => {
+    sfx.playClick();
+    await signOut();
+    navigate('/', { replace: true });
+  };
 
   const rank = getRankInfo(profile.totalXp);
   const completedCount = Object.values(progress).filter((p) => p.status === 'completed').length;
@@ -87,7 +100,7 @@ export function ProfilePage() {
             {!profile.isGuest && (
               <button
                 type="button"
-                onClick={() => void signOut()}
+                onClick={() => void handleSignOut()}
                 className="neo-btn-coral inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
