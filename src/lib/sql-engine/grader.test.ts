@@ -51,15 +51,22 @@ describe('SQL Quest Grader & Scene Binder', () => {
     expect(calculateStars(4, 2)).toBe(1);
   });
 
-  it('provides a distinct pre-room tutorial for all 36 levels', () => {
+  it('provides varied character counts (5 to 15) and a distinct tutorial for all 36 levels', () => {
     expect(LEVELS).toHaveLength(36);
+    const counts = new Set<number>();
     for (const level of LEVELS) {
+      const entityCount = level.sceneConfig.entities.length;
+      expect(entityCount).toBeGreaterThanOrEqual(5);
+      expect(entityCount).toBeLessThanOrEqual(15);
+      counts.add(entityCount);
+
       const tut = LEVEL_TUTORIALS[level.id];
       expect(tut, `Missing tutorial for ${level.id}`).toBeDefined();
       expect(tut.exampleSql.length).toBeGreaterThan(10);
       expect(tut.inputTable.rows.length).toBeGreaterThan(0);
       expect(tut.outputTable.rows.length).toBeGreaterThan(0);
     }
+    expect(counts.size).toBeGreaterThanOrEqual(4);
   });
 
   it('triggers too_many_rows and moves all 5 students forward when WHERE is omitted', async () => {

@@ -12,7 +12,18 @@ interface CharacterSpriteProps {
   className?: string;
 }
 
-const CAFE_AVATARS = new Set(['coffee_cup', 'matcha_cup', 'tea_cup', 'croissant', 'donut']);
+const CAFE_AVATARS = new Set([
+  'coffee_cup',
+  'matcha_cup',
+  'tea_cup',
+  'croissant',
+  'donut',
+  'choco_cup',
+  'brownie',
+  'americano',
+  'boba_cup',
+  'sandwich',
+]);
 
 function renderFace(expression: SpriteExpression, yOffset = 0) {
   if (expression === 'happy') {
@@ -82,28 +93,60 @@ function CafeItemSvg({
   expression: SpriteExpression;
   size: number;
 }) {
+  const cupSet = new Set(['coffee_cup', 'matcha_cup', 'tea_cup', 'choco_cup', 'americano', 'boba_cup']);
+  const cupFill =
+    avatar === 'matcha_cup'
+      ? '#86EFAC'
+      : avatar === 'tea_cup'
+        ? '#FCD34D'
+        : avatar === 'choco_cup'
+          ? '#D6A27A'
+          : avatar === 'americano'
+            ? '#78716C'
+            : avatar === 'boba_cup'
+              ? '#FDE68A'
+              : '#FDE68A';
+  const sleeveFill =
+    avatar === 'matcha_cup'
+      ? '#16A34A'
+      : avatar === 'tea_cup'
+        ? '#D97706'
+        : avatar === 'choco_cup'
+          ? '#7C2D12'
+          : avatar === 'americano'
+            ? '#1C1917'
+            : avatar === 'boba_cup'
+              ? '#A855F7'
+              : '#92400E';
+
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      {avatar === 'coffee_cup' || avatar === 'matcha_cup' || avatar === 'tea_cup' ? (
+      {cupSet.has(avatar) ? (
         <g>
-          {/* Steam */}
-          <path d="M38 14 Q35 8 40 4" stroke="#94A3B8" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.7" />
-          <path d="M52 12 Q49 6 54 2" stroke="#94A3B8" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.7" />
-          {/* Lid */}
+          {/* Straw for boba or steam for hot drinks */}
+          {avatar === 'boba_cup' ? (
+            <rect x="46" y="4" width="8" height="20" rx="2" fill="#EC4899" stroke="#1E1B4B" strokeWidth="2.5" />
+          ) : (
+            <>
+              <path d="M38 14 Q35 8 40 4" stroke="#94A3B8" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.7" />
+              <path d="M52 12 Q49 6 54 2" stroke="#94A3B8" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.7" />
+            </>
+          )}
           <rect x="22" y="20" width="56" height="11" rx="5.5" fill="#F8FAFC" stroke="#1E1B4B" strokeWidth="3" />
-          {/* Cup body */}
           <path
             d="M27 31 L73 31 L67 86 Q66 91 61 91 L39 91 Q34 91 33 86 Z"
-            fill={avatar === 'matcha_cup' ? '#86EFAC' : avatar === 'tea_cup' ? '#FCD34D' : '#FDE68A'}
+            fill={cupFill}
             stroke="#1E1B4B"
             strokeWidth="3"
           />
-          {/* Sleeve */}
-          <path
-            d="M29 45 L71 45 L69 72 L31 72 Z"
-            fill={avatar === 'matcha_cup' ? '#16A34A' : avatar === 'tea_cup' ? '#D97706' : '#92400E'}
-            opacity="0.22"
-          />
+          <path d="M29 45 L71 45 L69 72 L31 72 Z" fill={sleeveFill} opacity="0.26" />
+          {avatar === 'boba_cup' && (
+            <g fill="#1E1B4B">
+              <circle cx="40" cy="83" r="3.5" />
+              <circle cx="50" cy="84" r="3.5" />
+              <circle cx="60" cy="83" r="3.5" />
+            </g>
+          )}
           {renderFace(expression, 10)}
         </g>
       ) : avatar === 'croissant' ? (
@@ -118,6 +161,21 @@ function CafeItemSvg({
           <path d="M66 31 Q70 52 65 76" stroke="#C2410C" strokeWidth="2.5" fill="none" opacity="0.55" />
           {renderFace(expression, 8)}
         </g>
+      ) : avatar === 'brownie' ? (
+        <g>
+          <rect x="18" y="30" width="64" height="52" rx="10" fill="#78350F" stroke="#1E1B4B" strokeWidth="3" />
+          <rect x="22" y="34" width="56" height="14" rx="5" fill="#92400E" />
+          <circle cx="32" cy="39" r="3" fill="#FDE68A" />
+          <circle cx="68" cy="40" r="3" fill="#FDE68A" />
+          {renderFace(expression, 14)}
+        </g>
+      ) : avatar === 'sandwich' ? (
+        <g>
+          <path d="M18 76 L50 22 L82 76 Z" fill="#FDE68A" stroke="#1E1B4B" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M24 72 L76 72" stroke="#16A34A" strokeWidth="5" strokeLinecap="round" />
+          <path d="M28 66 L72 66" stroke="#EF4444" strokeWidth="4" strokeLinecap="round" />
+          {renderFace(expression, 14)}
+        </g>
       ) : (
         /* Donut */
         <g>
@@ -129,7 +187,6 @@ function CafeItemSvg({
             strokeWidth="2.5"
           />
           <circle cx="50" cy="56" r="10" fill="#EEF2FF" stroke="#1E1B4B" strokeWidth="2.5" />
-          {/* Sprinkles */}
           <rect x="33" y="30" width="7" height="3" rx="1.5" fill="#F472B6" transform="rotate(-20 33 30)" />
           <rect x="58" y="29" width="7" height="3" rx="1.5" fill="#38BDF8" transform="rotate(25 58 29)" />
           <rect x="46" y="36" width="7" height="3" rx="1.5" fill="#FACC15" transform="rotate(10 46 36)" />

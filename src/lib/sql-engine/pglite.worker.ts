@@ -93,7 +93,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         for (const tableName of msg.tableNames) {
           if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(tableName)) continue;
           const res = await db.query<Record<string, unknown>>(
-            `SELECT * FROM "${tableName}" LIMIT 25;`,
+            `SELECT * FROM "${tableName}" LIMIT 30;`,
           );
           const columns = res.fields.map((f) => f.name);
           const rows = res.rows.map((row) => {

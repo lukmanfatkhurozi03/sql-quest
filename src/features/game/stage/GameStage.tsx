@@ -53,10 +53,15 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
           <Terminal className="h-4 w-4" aria-hidden="true" />
           <span>{style.boardTitle}</span>
         </div>
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-white" />
-          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#6d28d9]" />
-          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#141414]" />
+        <div className="flex items-center gap-2">
+          <span className="rounded border-2 border-[#141414] bg-white px-1.5 py-0.5 font-mono text-[10px] font-black text-[#141414]">
+            {sceneConfig.entities.length} KARAKTER
+          </span>
+          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-white" />
+            <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#6d28d9]" />
+            <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#141414]" />
+          </div>
         </div>
       </div>
 
@@ -165,7 +170,19 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-5 gap-1 sm:gap-3">
+            <div
+              className={`grid ${
+                sceneConfig.entities.length <= 5
+                  ? 'grid-cols-5 gap-1.5 sm:gap-3'
+                  : sceneConfig.entities.length <= 8
+                    ? 'grid-cols-4 gap-x-1.5 gap-y-5 sm:gap-x-3 sm:gap-y-6'
+                    : sceneConfig.entities.length <= 10
+                      ? 'grid-cols-5 gap-x-1 gap-y-5 sm:gap-x-2.5 sm:gap-y-6'
+                      : sceneConfig.entities.length <= 12
+                        ? 'grid-cols-4 gap-x-1 gap-y-5 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-6'
+                        : 'grid-cols-5 gap-x-1 gap-y-5 sm:gap-x-2 sm:gap-y-6'
+              }`}
+            >
               {sceneConfig.entities.map((entity) => {
                 const isSelected = sceneState.selectedEntityIds.includes(entity.id);
                 const entityExpression = isSelected
@@ -175,13 +192,15 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                       ? 'confused'
                       : 'selected'
                   : 'idle';
+                const isDense = sceneConfig.entities.length > 5;
+                const isVeryDense = sceneConfig.entities.length > 10;
 
                 return (
                   <motion.div
                     key={entity.id}
                     layout
                     animate={{
-                      y: isSelected ? -14 : 0,
+                      y: isSelected ? (isDense ? -10 : -14) : 0,
                       scale: isSelected ? 1.06 : hasAnySelection ? 0.92 : 1,
                       opacity: hasAnySelection && !isSelected ? 0.42 : 1,
                     }}
@@ -194,7 +213,7 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                           initial={{ opacity: 0, y: 6, scale: 0.85 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: 4, scale: 0.85 }}
-                          className={`mb-1 max-w-full truncate rounded border-2 border-[#141414] px-1.5 py-0.5 font-mono text-[9px] font-black text-[#141414] shadow-[2px_2px_0px_0px_#141414] sm:px-2 sm:text-[10px] ${
+                          className={`absolute -top-5 z-20 max-w-full truncate rounded border-2 border-[#141414] px-1.5 py-0.5 font-mono text-[8px] font-black text-[#141414] shadow-[2px_2px_0px_0px_#141414] sm:text-[10px] ${
                             isCorrect ? 'bg-[#b8f229]' : 'bg-[#ff9f1c]'
                           }`}
                         >
@@ -203,7 +222,15 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                       )}
                     </AnimatePresence>
 
-                    <div className="w-[54px] sm:w-[78px]">
+                    <div
+                      className={
+                        isVeryDense
+                          ? 'w-[42px] sm:w-[56px]'
+                          : isDense
+                            ? 'w-[48px] sm:w-[64px]'
+                            : 'w-[54px] sm:w-[78px]'
+                      }
+                    >
                       <CharacterSprite
                         avatar={entity.avatar}
                         shirtColor={entity.shirtColor}
@@ -216,7 +243,7 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                     </div>
 
                     <div
-                      className={`mt-1 w-full rounded border-2 border-[var(--color-border)] px-1 py-0.5 text-center shadow-[2px_2px_0px_0px_var(--color-shadow)] sm:max-w-[116px] sm:px-2 sm:py-1 ${
+                      className={`mt-1 w-full rounded border-2 border-[var(--color-border)] px-1 py-0.5 text-center shadow-[2px_2px_0px_0px_var(--color-shadow)] sm:max-w-[116px] sm:px-1.5 ${
                         isSelected
                           ? isCorrect
                             ? 'bg-[#b8f229] text-[#141414]'
@@ -224,10 +251,10 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                           : 'bg-[var(--color-card)] text-[var(--color-foreground)]'
                       }`}
                     >
-                      <div className="truncate font-display text-[10px] font-bold uppercase sm:text-xs">
+                      <div className="truncate font-display text-[9px] font-bold uppercase sm:text-[11px]">
                         {entity.label}
                       </div>
-                      {entity.sublabel && (
+                      {entity.sublabel && !isVeryDense && (
                         <div className="hidden truncate font-mono text-[9px] font-bold opacity-80 sm:block">
                           {entity.sublabel}
                         </div>
