@@ -35,8 +35,8 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </div>
-            <footer className="mt-10 border-t-2 border-[var(--color-border)] bg-[var(--color-card)]/75 py-5 text-center text-xs font-semibold text-[var(--color-muted-foreground)]">
-              SQL Quest — Web Game Latihan SQL untuk Data Analyst • Powered by React, PGlite & Supabase
+            <footer className="mt-12 border-t-3 border-[var(--color-border)] bg-[var(--color-card)] py-5 text-center font-mono text-xs font-bold text-[var(--color-muted-foreground)] uppercase">
+              SQL QUEST // NEO-BRUTALIST SQL GAME • REACT + PGLITE + SUPABASE
             </footer>
           </div>
         </BrowserRouter>

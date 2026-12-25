@@ -5,28 +5,26 @@
 :root {
   color-scheme: light dark;
 
-  --color-primary: #4f46e5;
-  --color-on-primary: #ffffff;
-  --color-secondary: #818cf8;
-  --color-on-secondary: #0f172a;
-  --color-accent: #ea580c;
-  --color-accent-dark: #c2410c;
-  --color-on-accent: #ffffff;
+  --color-background: light-dark(#f6f2e6, #12151e);
+  --color-foreground: light-dark(#141414, #f6f2e6);
+  --color-card: light-dark(#ffffff, #1b1f2e);
+  --color-card-foreground: light-dark(#141414, #f6f2e6);
+  --color-panel: light-dark(#ece6d4, #23283b);
+  --color-muted: light-dark(#e5dec9, #272d42);
+  --color-muted-foreground: light-dark(#424242, #c7cee0);
+  --color-border: light-dark(#141414, #e9e4d5);
+  --color-shadow: light-dark(#141414, #000000);
 
-  --color-background: light-dark(#eef2ff, #0b1024);
-  --color-foreground: light-dark(#1e1b4b, #eef2ff);
-  --color-card: light-dark(#ffffff, #151c38);
-  --color-card-foreground: light-dark(#1e1b4b, #f1f5ff);
-  --color-panel: light-dark(#f8faff, #1b2447);
-  --color-muted: light-dark(#ebeef8, #1e284d);
-  --color-muted-foreground: light-dark(#475569, #b6c2e2);
-  --color-border: light-dark(#c7d2fe, #313d6e);
-  --color-destructive: #dc2626;
-  --color-success: #16a34a;
-  --color-ring: #6366f1;
+  --color-primary: light-dark(#6d28d9, #a78bfa);
+  --color-on-primary: light-dark(#ffffff, #12151e);
+  --color-accent: #b8f229;
+  --color-on-accent: #141414;
+  --color-coral: light-dark(#ff5e7e, #ff6b8b);
+  --color-on-coral: #141414;
+  --color-gold: #ff9f1c;
 
-  --font-display: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Public Sans', system-ui, sans-serif;
+  --font-sans: 'Public Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -43,21 +41,24 @@
     font-family: var(--font-sans);
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* Crisp architectural graph-paper background (distinct from dotted black reference) */
     background-image:
-      radial-gradient(circle at 12% 8%, rgba(129, 140, 248, 0.18), transparent 36%),
-      radial-gradient(circle at 88% 12%, rgba(251, 146, 60, 0.14), transparent 32%);
+      linear-gradient(to right, rgba(20, 20, 20, 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20, 20, 20, 0.065) 1px, transparent 1px);
+    background-size: 28px 28px;
     min-height: 100dvh;
-    transition: background-color 180ms ease-out, color 180ms ease-out;
   }
 
   .dark body {
     background-image:
-      radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.22), transparent 38%),
-      radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.14), transparent 34%);
+      linear-gradient(to right, rgba(246, 242, 230, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(246, 242, 230, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.025em;
   }
 
   code, pre, .font-mono {
@@ -65,144 +66,152 @@
   }
 }
 
-/* Claymorphism Component Primitives (Light + Dark Adaptive) */
-.clay-card {
+/* ==================== NEO-BRUTALISM PRIMITIVES ==================== */
+/* Sharp corners, thick solid ink borders, zero-blur hard offset shadows */
+
+.neo-card {
   background: var(--color-card);
   color: var(--color-card-foreground);
   border: 3px solid var(--color-border);
-  border-radius: 1.35rem;
-  box-shadow:
-    0 10px 24px -6px rgba(79, 70, 229, 0.14),
-    0 4px 0 0 rgba(199, 210, 254, 0.9),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.95);
+  border-radius: 0.5rem;
+  box-shadow: 6px 6px 0px 0px var(--color-shadow);
 }
 
-.dark .clay-card {
-  box-shadow:
-    0 12px 28px -6px rgba(2, 6, 23, 0.6),
-    0 4px 0 0 rgba(49, 61, 110, 0.95),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.08);
+.dark .neo-card {
+  box-shadow: 6px 6px 0px 0px #000000;
 }
 
-.clay-panel {
+.neo-card-accent {
+  background: var(--color-card);
+  color: var(--color-card-foreground);
+  border: 3px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 7px 7px 0px 0px #6d28d9;
+}
+
+.dark .neo-card-accent {
+  box-shadow: 7px 7px 0px 0px #b8f229;
+}
+
+.neo-panel {
   background: var(--color-panel);
   color: var(--color-foreground);
   border: 2.5px solid var(--color-border);
-  border-radius: 1.15rem;
-  box-shadow:
-    inset 0 2px 6px rgba(79, 70, 229, 0.06),
-    0 4px 12px -4px rgba(30, 27, 75, 0.08);
+  border-radius: 0.375rem;
+  box-shadow: 4px 4px 0px 0px var(--color-shadow);
 }
 
-.dark .clay-panel {
-  box-shadow:
-    inset 0 2px 8px rgba(2, 6, 23, 0.45),
-    0 4px 12px -4px rgba(2, 6, 23, 0.5);
-}
-
-.clay-btn-primary {
-  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-  color: #ffffff;
-  border: 2.5px solid #3730a3;
-  border-radius: 1rem;
-  box-shadow:
-    0 5px 0 0 #3730a3,
-    0 10px 18px -6px rgba(79, 70, 229, 0.45),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.35);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out;
+/* Primary Violet Brutalist Button */
+.neo-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 2.5px solid var(--color-border);
+  border-radius: 0.375rem;
+  box-shadow: 4px 4px 0px 0px var(--color-shadow);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
   cursor: pointer;
 }
 
-.clay-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow:
-    0 6px 0 0 #3730a3,
-    0 12px 22px -6px rgba(79, 70, 229, 0.5),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.4);
+.neo-btn-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px 0px var(--color-shadow);
 }
 
-.clay-btn-primary:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 0 #3730a3,
-    0 4px 8px -4px rgba(79, 70, 229, 0.35);
+.neo-btn-primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px 0px var(--color-shadow);
 }
 
-.clay-btn-accent {
-  background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
-  color: #ffffff;
-  border: 2.5px solid #9a3412;
-  border-radius: 1rem;
-  box-shadow:
-    0 5px 0 0 #9a3412,
-    0 10px 18px -6px rgba(234, 88, 12, 0.42),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.35);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, filter 150ms ease-out;
+/* Acid Lime Punch CTA Button */
+.neo-btn-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border: 2.5px solid #141414;
+  border-radius: 0.375rem;
+  box-shadow: 4px 4px 0px 0px var(--color-shadow);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
   cursor: pointer;
 }
 
-.clay-btn-accent:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow:
-    0 6px 0 0 #9a3412,
-    0 12px 22px -6px rgba(234, 88, 12, 0.48),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.4);
+.dark .neo-btn-accent {
+  border-color: #f6f2e6;
+  box-shadow: 4px 4px 0px 0px #000000;
 }
 
-.clay-btn-accent:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 0 #9a3412,
-    0 4px 8px -4px rgba(234, 88, 12, 0.35);
+.neo-btn-accent:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px 0px var(--color-shadow);
 }
 
-.clay-btn-secondary {
+.neo-btn-accent:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px 0px var(--color-shadow);
+}
+
+/* Coral Pop Button */
+.neo-btn-coral {
+  background: var(--color-coral);
+  color: var(--color-on-coral);
+  border: 2.5px solid var(--color-border);
+  border-radius: 0.375rem;
+  box-shadow: 4px 4px 0px 0px var(--color-shadow);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+  cursor: pointer;
+}
+
+.neo-btn-coral:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px 0px var(--color-shadow);
+}
+
+.neo-btn-coral:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px 0px var(--color-shadow);
+}
+
+/* Crisp Secondary Surface Button */
+.neo-btn-secondary {
   background: var(--color-card);
   color: var(--color-foreground);
   border: 2.5px solid var(--color-border);
-  border-radius: 1rem;
-  box-shadow:
-    0 4px 0 0 var(--color-border),
-    0 6px 12px -4px rgba(30, 27, 75, 0.1),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.9);
-  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+  border-radius: 0.375rem;
+  box-shadow: 3px 3px 0px 0px var(--color-shadow);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms ease-out;
   cursor: pointer;
 }
 
-.dark .clay-btn-secondary {
-  box-shadow:
-    0 4px 0 0 #263159,
-    0 6px 14px -4px rgba(2, 6, 23, 0.55),
-    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.08);
-}
-
-.clay-btn-secondary:hover:not(:disabled) {
+.neo-btn-secondary:hover:not(:disabled) {
   background: var(--color-panel);
-  transform: translateY(-1px);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px var(--color-shadow);
 }
 
-.clay-btn-secondary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 0 var(--color-border);
+.neo-btn-secondary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px var(--color-shadow);
 }
 
-/* Native <dialog> scroll containment & smooth top-layer styling */
+/* Stamp / Sticker Badge */
+.neo-badge {
+  border: 2px solid var(--color-border);
+  border-radius: 0.25rem;
+  box-shadow: 2px 2px 0px 0px var(--color-shadow);
+}
+
+/* Native <dialog> scroll containment & top-layer styling */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   padding: 0;
   border: none;
   background: transparent;
-  max-width: min(94vw, 34rem);
+  max-width: min(94vw, 35rem);
   width: 100%;
   overflow: visible;
 }
 
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.68);
-  backdrop-filter: blur(4px);
+  background: rgba(18, 21, 30, 0.75);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -228,7 +237,6 @@ dialog::backdrop {
   z-index: 2;
 }
 
-/* Subtle horizontal scrollbar hiding for mobile helper chips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

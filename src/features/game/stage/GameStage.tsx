@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { Award, CheckCircle2, Sparkles, AlertTriangle, MessageCircle } from 'lucide-react';
+import { Award, CheckCircle2, Sparkles, AlertTriangle, MessageCircle, Terminal } from 'lucide-react';
 import type { BoundSceneState, SceneConfig } from '@/types/game';
 import { CharacterSprite } from './CharacterSprite';
 
@@ -9,36 +9,33 @@ interface GameStageProps {
   isRunning: boolean;
 }
 
-function getThemeBackdrop(theme: SceneConfig['theme']) {
+function getThemeStyle(theme: SceneConfig['theme']) {
   if (theme === 'cafe_shop') {
     return {
-      wrapper:
-        'bg-gradient-to-b from-amber-100 via-orange-50 to-amber-100/90 border-amber-300 dark:from-stone-900 dark:via-amber-950/70 dark:to-stone-900 dark:border-amber-700/70',
-      floor: 'bg-amber-800/15 border-t-2 border-amber-300/70 dark:bg-amber-950/50 dark:border-amber-800/60',
-      boardBg: 'bg-stone-800 border-amber-500 text-amber-100 dark:bg-stone-950 dark:border-amber-600',
-      boardTitle: 'PAPAN KASIR KAFE',
+      topBar: 'bg-[#ff9f1c] text-[#141414]',
+      roomBg: 'bg-[#fff7e3] dark:bg-[#1f1a14]',
+      boardBg: 'bg-[#141414] border-[var(--color-border)] text-[#f6f2e6]',
+      boardTitle: 'STAGE_02 // KAFE KAMPUS',
     };
   }
   if (theme === 'analyst_office') {
     return {
-      wrapper:
-        'bg-gradient-to-b from-sky-100 via-indigo-50 to-slate-100 border-indigo-300 dark:from-slate-900 dark:via-indigo-950/75 dark:to-slate-900 dark:border-indigo-700/70',
-      floor: 'bg-indigo-900/10 border-t-2 border-indigo-300/70 dark:bg-indigo-950/60 dark:border-indigo-800/60',
-      boardBg: 'bg-slate-900 border-indigo-400 text-indigo-100 dark:bg-slate-950 dark:border-indigo-500',
-      boardTitle: 'STARTUP DATA SCREEN',
+      topBar: 'bg-[#ff5e7e] text-[#141414]',
+      roomBg: 'bg-[#f4eeff] dark:bg-[#191626]',
+      boardBg: 'bg-[#141414] border-[var(--color-border)] text-[#f6f2e6]',
+      boardTitle: 'STAGE_03 // STARTUP OFFICE',
     };
   }
   return {
-    wrapper:
-      'bg-gradient-to-b from-indigo-100/90 via-sky-50 to-amber-50/90 border-indigo-300 dark:from-indigo-950/85 dark:via-slate-900 dark:to-indigo-950/70 dark:border-indigo-700/70',
-    floor: 'bg-amber-700/15 border-t-2 border-amber-300/70 dark:bg-indigo-950/60 dark:border-indigo-800/60',
-    boardBg: 'bg-emerald-900 border-amber-700 text-emerald-50 dark:bg-emerald-950 dark:border-amber-600',
-    boardTitle: 'PAPAN TULIS KELAS 10A',
+    topBar: 'bg-[#b8f229] text-[#141414]',
+    roomBg: 'bg-[#faf6ea] dark:bg-[#171b28]',
+    boardBg: 'bg-[#141414] border-[var(--color-border)] text-[#f6f2e6]',
+    boardTitle: 'STAGE_01 // RUANG KELAS 10A',
   };
 }
 
 export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps) {
-  const backdrop = getThemeBackdrop(sceneConfig.theme);
+  const style = getThemeStyle(sceneConfig.theme);
   const hasAnySelection = sceneState.selectedEntityIds.length > 0;
   const isCorrect = sceneState.feedbackType === 'correct';
   const isWrong = sceneState.feedbackType !== 'idle' && sceneState.feedbackType !== 'correct';
@@ -46,178 +43,166 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
   return (
     <section
       aria-label="Panggung Game 2D SQL Quest"
-      className={`clay-card relative overflow-hidden p-3 sm:p-5 ${backdrop.wrapper}`}
+      className="neo-card-accent overflow-hidden"
     >
-      {/* Decorative cafe awning */}
-      {sceneConfig.theme === 'cafe_shop' && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 flex h-4 overflow-hidden opacity-80 sm:h-5"
-        >
-          {Array.from({ length: 16 }).map((_, i) => (
-            <div
-              key={i}
-              className={`h-full flex-1 rounded-b-lg ${
-                i % 2 === 0 ? 'bg-orange-500 dark:bg-orange-600' : 'bg-amber-50 dark:bg-amber-200/80'
-              }`}
-            />
-          ))}
+      {/* Arcade Window Title Bar */}
+      <div
+        className={`flex items-center justify-between border-b-3 border-[var(--color-border)] px-3.5 py-2 ${style.topBar}`}
+      >
+        <div className="flex items-center gap-2 font-mono text-[11px] font-black uppercase sm:text-xs">
+          <Terminal className="h-4 w-4" aria-hidden="true" />
+          <span>{style.boardTitle}</span>
         </div>
-      )}
-
-      {/* Room Board / Wall Header */}
-      <div className="relative z-10 mx-auto mb-3 max-w-xl sm:mb-4">
-        <div
-          className={`rounded-2xl border-3 px-3 py-2 text-center shadow-inner sm:border-4 sm:px-4 sm:py-2.5 ${backdrop.boardBg}`}
-        >
-          <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold tracking-widest uppercase opacity-80 sm:text-[11px]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{backdrop.boardTitle}</span>
-          </div>
-
-          {sceneConfig.visualMode === 'scoreboard_metric' ? (
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              {sceneState.scoreboardEntries.length > 0 ? (
-                sceneState.scoreboardEntries.map((entry, idx) => (
-                  <motion.div
-                    key={`${entry.label}-${idx}`}
-                    initial={{ scale: 0.85, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className={`rounded-xl border-2 px-3 py-1 sm:px-3.5 sm:py-1.5 ${
-                      isCorrect
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-100'
-                        : 'border-amber-300/60 bg-white/10 text-white'
-                    }`}
-                  >
-                    <div className="text-[10px] font-medium opacity-80 sm:text-[11px]">{entry.label}</div>
-                    <div className="font-mono text-base font-bold tracking-tight sm:text-lg">{entry.value}</div>
-                  </motion.div>
-                ))
-              ) : (
-                <p className="py-1 font-mono text-xs opacity-75 sm:text-sm">
-                  {isRunning ? 'Menghitung hasil SQL...' : 'Jalankan SQL untuk menampilkan angka di papan'}
-                </p>
-              )}
-            </div>
-          ) : (
-            <p className="mt-1 text-[11px] font-medium opacity-90 sm:text-xs">
-              {sceneConfig.visualMode === 'podium_rank'
-                ? 'Urutkan hasil SQL untuk menaikkan juara 1, 2, dan 3 ke podium!'
-                : hasAnySelection
-                  ? `${sceneState.selectedEntityIds.length} karakter terpilih oleh query SQL kamu`
-                  : 'Karakter yang cocok dengan hasil SQL kamu akan maju ke depan!'}
-            </p>
-          )}
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-white" />
+          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#6d28d9]" />
+          <span className="h-3 w-3 rounded-xs border-2 border-[#141414] bg-[#141414]" />
         </div>
       </div>
 
-      {/* Interactive Stage Area — 5 characters fit cleanly in 1 row even on mobile (375px)! */}
-      <div className="relative z-10 min-h-[150px] px-0.5 pt-5 pb-2 sm:min-h-[210px] sm:px-1 sm:pt-6 sm:pb-3">
-        {sceneConfig.visualMode === 'podium_rank' && sceneState.podiumOrder.length > 0 ? (
-          /* PODIUM MODE */
-          <div className="flex items-end justify-center gap-2 sm:gap-6">
-            {[2, 1, 3].map((slotRank) => {
-              const podiumItem = sceneState.podiumOrder.find((p) => p.rank === slotRank);
-              const entity = podiumItem
-                ? sceneConfig.entities.find((e) => e.id === podiumItem.entityId)
-                : null;
-              const heightClass =
-                slotRank === 1
-                  ? 'h-20 sm:h-24 bg-amber-400 border-amber-600'
-                  : slotRank === 2
-                    ? 'h-14 sm:h-16 bg-slate-300 border-slate-500'
-                    : 'h-10 sm:h-12 bg-orange-300 border-orange-500';
+      <div className={`p-3 sm:p-5 ${style.roomBg}`}>
+        {/* Room Display Board */}
+        <div className="relative z-10 mx-auto mb-3 max-w-xl sm:mb-4">
+          <div
+            className={`rounded-md border-2.5 px-3 py-2.5 text-center shadow-[4px_4px_0px_0px_var(--color-shadow)] sm:px-4 ${style.boardBg}`}
+          >
+            <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold tracking-widest text-[#b8f229] uppercase sm:text-[11px]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>LIVE QUERY MONITOR</span>
+            </div>
 
-              return (
-                <div key={slotRank} className="flex w-24 flex-col items-center sm:w-32">
-                  {entity && (
+            {sceneConfig.visualMode === 'scoreboard_metric' ? (
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                {sceneState.scoreboardEntries.length > 0 ? (
+                  sceneState.scoreboardEntries.map((entry, idx) => (
                     <motion.div
-                      initial={{ y: -20, opacity: 0, scale: 0.8 }}
-                      animate={{ y: 0, opacity: 1, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 280, damping: 18, delay: slotRank * 0.08 }}
-                      className="flex flex-col items-center"
+                      key={`${entry.label}-${idx}`}
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className={`rounded border-2 px-3 py-1 sm:px-3.5 sm:py-1.5 ${
+                        isCorrect
+                          ? 'border-[#b8f229] bg-[#b8f229] text-[#141414]'
+                          : 'border-[#ff9f1c] bg-[#222634] text-white'
+                      }`}
                     >
-                      {podiumItem?.metricText && (
-                        <span className="mb-1 max-w-[96px] truncate rounded-full border-2 border-indigo-200 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-900 shadow-sm sm:text-xs dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-200">
-                          {podiumItem.metricText}
-                        </span>
-                      )}
-                      <CharacterSprite
-                        avatar={entity.avatar}
-                        shirtColor={entity.shirtColor}
-                        hairColor={entity.hairColor}
-                        skinTone={entity.skinTone}
-                        expression={isCorrect ? 'happy' : 'confused'}
-                        size={64}
-                        className="sm:scale-110"
-                      />
-                      <span className="mt-0.5 rounded-lg bg-white/95 px-2 py-0.5 text-[11px] font-extrabold text-indigo-950 shadow-sm sm:text-xs dark:bg-slate-900 dark:text-indigo-100">
-                        {entity.label}
-                      </span>
+                      <div className="font-mono text-[10px] font-bold uppercase opacity-80">
+                        {entry.label}
+                      </div>
+                      <div className="font-mono text-base font-black tracking-tight sm:text-lg">
+                        {entry.value}
+                      </div>
                     </motion.div>
-                  )}
-                  <div
-                    className={`mt-1.5 flex w-full flex-col items-center justify-center rounded-t-2xl border-3 font-display text-base font-extrabold text-slate-900 shadow-md sm:text-xl ${heightClass}`}
-                  >
-                    <Award className="h-3.5 w-3.5 opacity-80 sm:h-4 sm:w-4" aria-hidden="true" />#{slotRank}
-                  </div>
-                </div>
-              );
-            })}
+                  ))
+                ) : (
+                  <p className="py-1 font-mono text-xs text-slate-300 sm:text-sm">
+                    {isRunning ? 'MENGHITUNG SQL...' : 'JALANKAN SQL UNTUK MENAMPILKAN METRIK'}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-1 font-mono text-[11px] font-bold text-[#f6f2e6] sm:text-xs">
+                {sceneConfig.visualMode === 'podium_rank'
+                  ? 'URUTKAN SQL UNTUK MENAIKKAN JUARA 1-2-3 KE PODIUM!'
+                  : hasAnySelection
+                    ? `${sceneState.selectedEntityIds.length} KARAKTER TERPILIH OLEH QUERY SQL`
+                    : 'KARAKTER YANG COCOK DENGAN SQL AKAN MAJU KE DEPAN!'}
+              </p>
+            )}
           </div>
-        ) : (
-          /* LINEUP / HIGHLIGHT ENTITIES MODE — Always 5 columns so mobile shows the whole class at once */
-          <div className="grid grid-cols-5 gap-1 sm:gap-3">
-            {sceneConfig.entities.map((entity) => {
-              const isSelected = sceneState.selectedEntityIds.includes(entity.id);
-              const entityExpression = isSelected
-                ? isCorrect
-                  ? 'happy'
-                  : isWrong
-                    ? 'confused'
-                    : 'selected'
-                : 'idle';
+        </div>
 
-              return (
-                <motion.div
-                  key={entity.id}
-                  layout
-                  animate={{
-                    y: isSelected ? -14 : 0,
-                    scale: isSelected ? 1.06 : hasAnySelection ? 0.92 : 1,
-                    opacity: hasAnySelection && !isSelected ? 0.48 : 1,
-                  }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                  className="relative flex flex-col items-center"
-                >
-                  {/* Speech bubble when selected */}
-                  <AnimatePresence>
-                    {isSelected && (
+        {/* Interactive Stage Area — 5 characters fit in 1 row even at 375px */}
+        <div className="relative z-10 min-h-[152px] px-0.5 pt-5 pb-2 sm:min-h-[210px] sm:px-1 sm:pt-6 sm:pb-3">
+          {sceneConfig.visualMode === 'podium_rank' && sceneState.podiumOrder.length > 0 ? (
+            <div className="flex items-end justify-center gap-2 sm:gap-6">
+              {[2, 1, 3].map((slotRank) => {
+                const podiumItem = sceneState.podiumOrder.find((p) => p.rank === slotRank);
+                const entity = podiumItem
+                  ? sceneConfig.entities.find((e) => e.id === podiumItem.entityId)
+                  : null;
+                const heightClass =
+                  slotRank === 1
+                    ? 'h-20 sm:h-24 bg-[#b8f229] text-[#141414]'
+                    : slotRank === 2
+                      ? 'h-14 sm:h-16 bg-[#ff5e7e] text-[#141414]'
+                      : 'h-10 sm:h-12 bg-[#ff9f1c] text-[#141414]';
+
+                return (
+                  <div key={slotRank} className="flex w-24 flex-col items-center sm:w-32">
+                    {entity && (
                       <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.85 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 4, scale: 0.85 }}
-                        className={`mb-1 max-w-full truncate rounded-lg border-2 px-1.5 py-0.5 text-[9px] font-bold shadow-sm sm:rounded-xl sm:px-2 sm:text-[11px] ${
-                          isCorrect
-                            ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'
-                            : 'border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950 dark:text-amber-200'
-                        }`}
+                        initial={{ y: -20, opacity: 0, scale: 0.8 }}
+                        animate={{ y: 0, opacity: 1, scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 20, delay: slotRank * 0.08 }}
+                        className="flex flex-col items-center"
                       >
-                        {isCorrect ? entity.bubbleSelected : (entity.bubbleWrong ?? entity.bubbleSelected)}
+                        {podiumItem?.metricText && (
+                          <span className="mb-1 max-w-[96px] truncate rounded border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2 py-0.5 font-mono text-[10px] font-black text-[var(--color-foreground)] shadow-[2px_2px_0px_0px_var(--color-shadow)] sm:text-xs">
+                            {podiumItem.metricText}
+                          </span>
+                        )}
+                        <CharacterSprite
+                          avatar={entity.avatar}
+                          shirtColor={entity.shirtColor}
+                          hairColor={entity.hairColor}
+                          skinTone={entity.skinTone}
+                          expression={isCorrect ? 'happy' : 'confused'}
+                          size={64}
+                          className="sm:scale-110"
+                        />
+                        <span className="mt-0.5 rounded border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2 py-0.5 font-display text-[11px] font-bold text-[var(--color-foreground)] uppercase sm:text-xs">
+                          {entity.label}
+                        </span>
                       </motion.div>
                     )}
-                  </AnimatePresence>
+                    <div
+                      className={`mt-1.5 flex w-full flex-col items-center justify-center rounded-t-md border-3 border-[var(--color-border)] font-display text-base font-black shadow-[4px_4px_0px_0px_var(--color-shadow)] sm:text-xl ${heightClass}`}
+                    >
+                      <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />#{slotRank}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-5 gap-1 sm:gap-3">
+              {sceneConfig.entities.map((entity) => {
+                const isSelected = sceneState.selectedEntityIds.includes(entity.id);
+                const entityExpression = isSelected
+                  ? isCorrect
+                    ? 'happy'
+                    : isWrong
+                      ? 'confused'
+                      : 'selected'
+                  : 'idle';
 
-                  {/* Character Spotlight Ring */}
-                  <div className="relative flex flex-col items-center">
-                    {isSelected && (
-                      <div
-                        aria-hidden="true"
-                        className={`absolute -bottom-1 h-3 w-12 rounded-full blur-[2px] sm:h-4 sm:w-16 ${
-                          isCorrect ? 'bg-emerald-400/55' : 'bg-indigo-400/50'
-                        }`}
-                      />
-                    )}
+                return (
+                  <motion.div
+                    key={entity.id}
+                    layout
+                    animate={{
+                      y: isSelected ? -14 : 0,
+                      scale: isSelected ? 1.06 : hasAnySelection ? 0.92 : 1,
+                      opacity: hasAnySelection && !isSelected ? 0.42 : 1,
+                    }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                    className="relative flex flex-col items-center"
+                  >
+                    <AnimatePresence>
+                      {isSelected && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.85 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 4, scale: 0.85 }}
+                          className={`mb-1 max-w-full truncate rounded border-2 border-[#141414] px-1.5 py-0.5 font-mono text-[9px] font-black text-[#141414] shadow-[2px_2px_0px_0px_#141414] sm:px-2 sm:text-[10px] ${
+                            isCorrect ? 'bg-[#b8f229]' : 'bg-[#ff9f1c]'
+                          }`}
+                        >
+                          {isCorrect ? entity.bubbleSelected : (entity.bubbleWrong ?? entity.bubbleSelected)}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
                     <div className="w-[54px] sm:w-[78px]">
                       <CharacterSprite
                         avatar={entity.avatar}
@@ -229,75 +214,78 @@ export function GameStage({ sceneConfig, sceneState, isRunning }: GameStageProps
                         className="h-auto w-full"
                       />
                     </div>
-                  </div>
 
-                  {/* Desk / Nameplate */}
-                  <div
-                    className={`mt-1 w-full rounded-lg border-2 px-1 py-0.5 text-center transition-colors sm:max-w-[116px] sm:rounded-xl sm:px-2 sm:py-1 ${
-                      isSelected
-                        ? isCorrect
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm dark:bg-emerald-950/90 dark:text-emerald-100'
-                          : 'border-indigo-500 bg-white text-indigo-950 shadow-sm dark:bg-indigo-950 dark:text-indigo-100'
-                        : 'border-[var(--color-border)] bg-[var(--color-card)]/90 text-[var(--color-foreground)]'
-                    }`}
-                  >
-                    <div className="truncate text-[10px] font-extrabold sm:text-xs">{entity.label}</div>
-                    {entity.sublabel && (
-                      <div className="hidden truncate text-[10px] font-medium text-[var(--color-muted-foreground)] sm:block">
-                        {entity.sublabel}
+                    <div
+                      className={`mt-1 w-full rounded border-2 border-[var(--color-border)] px-1 py-0.5 text-center shadow-[2px_2px_0px_0px_var(--color-shadow)] sm:max-w-[116px] sm:px-2 sm:py-1 ${
+                        isSelected
+                          ? isCorrect
+                            ? 'bg-[#b8f229] text-[#141414]'
+                            : 'bg-[#ff5e7e] text-[#141414]'
+                          : 'bg-[var(--color-card)] text-[var(--color-foreground)]'
+                      }`}
+                    >
+                      <div className="truncate font-display text-[10px] font-bold uppercase sm:text-xs">
+                        {entity.label}
                       </div>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Floor strip */}
-      <div className={`-mx-5 mt-1 mb-2.5 h-2 sm:mb-3 sm:h-2.5 ${backdrop.floor}`} aria-hidden="true" />
-
-      {/* NPC Mission / Reactive Dialog Box */}
-      <div
-        role="status"
-        aria-live="polite"
-        className={`relative z-10 flex items-center gap-2.5 rounded-2xl border-2.5 p-2.5 shadow-sm transition-colors sm:gap-3 sm:p-3 ${
-          isCorrect
-            ? 'border-emerald-400 bg-emerald-50/95 text-emerald-950 dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-100'
-            : isWrong
-              ? 'border-orange-300 bg-orange-50/95 text-orange-950 dark:border-orange-600 dark:bg-orange-950/75 dark:text-orange-100'
-              : 'border-[var(--color-border)] bg-[var(--color-card)]/95 text-[var(--color-foreground)]'
-        }`}
-      >
-        <div className="shrink-0 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-muted)] p-1">
-          <CharacterSprite
-            avatar={sceneConfig.npc.avatar}
-            expression={isCorrect ? 'happy' : isWrong ? 'confused' : 'idle'}
-            size={48}
-          />
+                      {entity.sublabel && (
+                        <div className="hidden truncate font-mono text-[9px] font-bold opacity-80 sm:block">
+                          {entity.sublabel}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="font-display text-xs font-bold sm:text-sm">{sceneConfig.npc.name}</span>
-            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900/80 dark:text-indigo-200">
-              {sceneConfig.npc.role}
-            </span>
-            {isCorrect && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Misi Tuntas
-              </span>
-            )}
-            {isWrong && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Coba Lagi
-              </span>
-            )}
+
+        {/* Thick Brutalist Floor Divider */}
+        <div className="-mx-3 my-3 border-t-3 border-[var(--color-border)] sm:-mx-5" aria-hidden="true" />
+
+        {/* NPC Mission / Reactive Dialog Box */}
+        <div
+          role="status"
+          aria-live="polite"
+          className={`relative z-10 flex items-center gap-2.5 rounded-md border-2.5 border-[var(--color-border)] p-2.5 shadow-[4px_4px_0px_0px_var(--color-shadow)] sm:gap-3 sm:p-3 ${
+            isCorrect
+              ? 'bg-[#e8fcd9] text-[#141414] dark:bg-[#193022] dark:text-[#f6f2e6]'
+              : isWrong
+                ? 'bg-[#ffe4ea] text-[#141414] dark:bg-[#331722] dark:text-[#f6f2e6]'
+                : 'bg-[var(--color-card)] text-[var(--color-foreground)]'
+          }`}
+        >
+          <div className="shrink-0 rounded-md border-2 border-[var(--color-border)] bg-[var(--color-panel)] p-1">
+            <CharacterSprite
+              avatar={sceneConfig.npc.avatar}
+              expression={isCorrect ? 'happy' : isWrong ? 'confused' : 'idle'}
+              size={48}
+            />
           </div>
-          <p className="mt-1 flex items-start gap-1.5 text-xs font-medium leading-snug sm:text-sm">
-            <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-60 sm:h-4 sm:w-4" aria-hidden="true" />
-            <span>{sceneState.npcDialog}</span>
-          </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="font-display text-xs font-bold uppercase sm:text-sm">
+                {sceneConfig.npc.name}
+              </span>
+              <span className="rounded border-2 border-[var(--color-border)] bg-[var(--color-panel)] px-2 py-0.5 font-mono text-[10px] font-black text-[var(--color-foreground)] uppercase">
+                {sceneConfig.npc.role}
+              </span>
+              {isCorrect && (
+                <span className="inline-flex items-center gap-1 rounded border-2 border-[#141414] bg-[#b8f229] px-2 py-0.5 font-mono text-[10px] font-black text-[#141414] uppercase">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> CLEAR!
+                </span>
+              )}
+              {isWrong && (
+                <span className="inline-flex items-center gap-1 rounded border-2 border-[#141414] bg-[#ff5e7e] px-2 py-0.5 font-mono text-[10px] font-black text-[#141414] uppercase">
+                  <AlertTriangle className="h-3 w-3" aria-hidden="true" /> RETRY
+                </span>
+              )}
+            </div>
+            <p className="mt-1 flex items-start gap-1.5 text-xs font-semibold leading-snug sm:text-sm">
+              <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-75 sm:h-4 sm:w-4" aria-hidden="true" />
+              <span>{sceneState.npcDialog}</span>
+            </p>
+          </div>
         </div>
       </div>
     </section>

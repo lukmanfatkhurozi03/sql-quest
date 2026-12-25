@@ -77,7 +77,6 @@ export function GamePlayPage() {
   const progress = useGameStore((s) => s.progress[level.id]);
   const recordLevelCompletion = useGameStore((s) => s.recordLevelCompletion);
 
-  // Pre-room tutorial state: shown automatically before entering a level the first time
   const [showTutorial, setShowTutorial] = useState<boolean>(() => !hasSeenTutorial(level.id));
   const [mobileTab, setMobileTab] = useState<MobileTab>('editor');
 
@@ -104,7 +103,6 @@ export function GamePlayPage() {
     badges: string[];
   }>({ stars: 0, xpDelta: 0, badges: [] });
 
-  // Reset level state whenever level changes
   useEffect(() => {
     const savedBestSql = useGameStore.getState().progress[level.id]?.bestSql;
     setShowTutorial(!hasSeenTutorial(level.id));
@@ -238,17 +236,16 @@ export function GamePlayPage() {
     }
   };
 
-  // Show Pre-Room Tutorial Briefing BEFORE entering the room
   if (showTutorial && tutorial) {
     return (
       <main>
         <div className="mx-auto max-w-4xl px-4 pt-4 sm:px-6">
           <Link
             to="/map"
-            className="clay-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+            className="neo-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Kembali ke Peta Level
+            Kembali ke Peta
           </Link>
         </div>
         <TutorialBriefing
@@ -262,20 +259,20 @@ export function GamePlayPage() {
   }
 
   const hintsCard = (
-    <div className="clay-card p-3.5 sm:p-4">
+    <div className="neo-card p-3.5 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[var(--color-foreground)]">
-          <Lightbulb className="h-4 w-4 text-amber-500" aria-hidden="true" />
-          <span>Bantuan & Petunjuk</span>
+        <div className="flex items-center gap-1.5 font-display text-sm font-bold text-[var(--color-foreground)] uppercase">
+          <Lightbulb className="h-4 w-4 text-[#ff9f1c]" aria-hidden="true" />
+          <span>Hint & Solusi</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleRevealHint}
             disabled={revealedHints >= level.hints.length}
-            className="clay-btn-secondary min-h-[36px] px-3 py-1 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
+            className="neo-btn-secondary min-h-[36px] px-3 py-1 font-mono text-xs font-black uppercase disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Buka Hint ({revealedHints}/{level.hints.length})
+            Hint ({revealedHints}/{level.hints.length})
           </button>
           <button
             type="button"
@@ -283,30 +280,30 @@ export function GamePlayPage() {
               sfx.playClick();
               setShowSolution((v) => !v);
             }}
-            className="cursor-pointer inline-flex min-h-[36px] items-center gap-1 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-muted)] px-2.5 py-1 text-xs font-bold text-[var(--color-foreground)] transition hover:border-indigo-400"
+            className="neo-btn-secondary inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 font-mono text-xs font-black uppercase"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            {showSolution ? 'Tutup Solusi' : 'Intip Solusi'}
+            {showSolution ? 'Tutup' : 'Solusi'}
           </button>
         </div>
       </div>
 
       {revealedHints > 0 && (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-3 space-y-2">
           {level.hints.slice(0, revealedHints).map((hint, idx) => (
             <li
               key={idx}
-              className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950 dark:border-amber-700/80 dark:bg-amber-950/50 dark:text-amber-100"
+              className="rounded border-2 border-[var(--color-border)] bg-[#fff7d6] px-3 py-2 text-xs font-semibold text-[#141414] dark:bg-[#2a2614] dark:text-[#f6f2e6]"
             >
-              <strong>Hint {idx + 1}:</strong> {hint}
+              <strong>HINT {idx + 1}:</strong> {hint}
             </li>
           ))}
         </ul>
       )}
 
       {showSolution && (
-        <div className="mt-3 rounded-xl border-2 border-indigo-400/60 bg-slate-950 p-3">
-          <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-indigo-300">
+        <div className="mt-3 rounded border-2.5 border-[var(--color-border)] bg-[#141414] p-3">
+          <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] font-black text-[#b8f229] uppercase">
             <span>Contoh Solusi</span>
             <button
               type="button"
@@ -314,12 +311,12 @@ export function GamePlayPage() {
                 setSqlText(level.solutionSql);
                 setMobileTab('editor');
               }}
-              className="cursor-pointer rounded-lg bg-indigo-600 px-2.5 py-1 text-white hover:bg-indigo-500"
+              className="cursor-pointer rounded border-2 border-[#141414] bg-[#b8f229] px-2.5 py-0.5 text-[#141414]"
             >
-              Salin ke Editor
+              Salin
             </button>
           </div>
-          <code className="block whitespace-pre-wrap font-mono text-xs text-emerald-300">
+          <code className="block whitespace-pre-wrap font-mono text-xs text-[#f6f2e6]">
             {level.solutionSql}
           </code>
         </div>
@@ -330,23 +327,23 @@ export function GamePlayPage() {
   return (
     <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5">
       {/* Top Level Breadcrumb Bar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:mb-4">
         <div className="flex items-center gap-2.5">
           <Link
             to="/map"
             aria-label="Kembali ke Peta Level"
-            className="clay-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+            className="neo-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-black uppercase"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Peta Level</span>
+            <span className="hidden sm:inline">Peta</span>
           </Link>
           <div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-300 sm:text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-black text-[#6d28d9] uppercase dark:text-[#b8f229]">
               <span>{chapter.title}</span>
-              <span>•</span>
-              <span>Lv.{level.orderIndex}</span>
+              <span>//</span>
+              <span>LV.{level.orderIndex}</span>
             </div>
-            <h1 className="font-display text-lg font-extrabold text-[var(--color-foreground)] sm:text-2xl">
+            <h1 className="font-display text-lg font-bold text-[var(--color-foreground)] uppercase sm:text-2xl">
               {level.title}
             </h1>
           </div>
@@ -360,25 +357,25 @@ export function GamePlayPage() {
                 sfx.playClick();
                 setShowTutorial(true);
               }}
-              className="clay-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold"
+              className="neo-btn-primary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-black uppercase"
             >
-              <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Tutorial
             </button>
           )}
-          <div className="flex items-center gap-1 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 shadow-xs sm:px-3">
+          <div className="neo-badge flex items-center gap-1 bg-[var(--color-card)] px-2.5 py-1.5 sm:px-3">
             {[1, 2, 3].map((s) => (
               <Star
                 key={s}
                 className={`h-4 w-4 ${
                   (progress?.stars ?? 0) >= s
-                    ? 'fill-amber-400 text-amber-500'
-                    : 'fill-slate-200 text-slate-300 dark:fill-slate-700 dark:text-slate-600'
+                    ? 'fill-[#ff9f1c] text-[#141414] dark:text-[#ff9f1c]'
+                    : 'fill-slate-200 text-slate-400 dark:fill-slate-700 dark:text-slate-600'
                 }`}
                 aria-hidden="true"
               />
             ))}
-            <span className="ml-1 hidden text-xs font-bold text-[var(--color-foreground)] sm:inline">
+            <span className="ml-1 hidden font-mono text-xs font-black text-[var(--color-foreground)] sm:inline">
               +{level.baseXp} XP
             </span>
           </div>
@@ -386,14 +383,14 @@ export function GamePlayPage() {
       </div>
 
       {/* Mission Brief Banner */}
-      <div className="clay-panel mb-3.5 flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:mb-4 sm:px-4 sm:py-3">
-        <div className="flex items-start gap-2">
-          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 sm:h-5 sm:w-5" aria-hidden="true" />
+      <div className="neo-panel mb-4 flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex items-start gap-2.5">
+          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#6d28d9] dark:text-[#b8f229] sm:h-5 sm:w-5" aria-hidden="true" />
           <div>
-            <span className="text-[10px] font-extrabold tracking-wide text-indigo-600 uppercase dark:text-indigo-300 sm:text-[11px]">
-              Target Misi
+            <span className="font-mono text-[10px] font-black tracking-wider text-[#6d28d9] uppercase dark:text-[#b8f229]">
+              TARGET MISI
             </span>
-            <p className="text-xs font-semibold text-[var(--color-foreground)] sm:text-sm">
+            <p className="text-xs font-bold text-[var(--color-foreground)] sm:text-sm">
               {level.missionBrief}
             </p>
           </div>
@@ -402,7 +399,7 @@ export function GamePlayPage() {
           {level.topics.map((topic) => (
             <span
               key={topic}
-              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
+              className="rounded border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2 py-0.5 font-mono text-[10px] font-black text-[var(--color-foreground)] uppercase"
             >
               {topic}
             </span>
@@ -410,13 +407,11 @@ export function GamePlayPage() {
         </div>
       </div>
 
-      {/* DESKTOP & MOBILE RESPONSIVE WORKSPACE */}
+      {/* RESPONSIVE SPLIT WORKSPACE */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-        {/* Game Stage ALWAYS visible at top on mobile & left on desktop */}
         <div className="flex flex-col gap-5 lg:col-span-7">
           <GameStage sceneConfig={level.sceneConfig} sceneState={sceneState} isRunning={isRunning} />
 
-          {/* Desktop-only TableInspector under GameStage */}
           <div className="hidden lg:block">
             <TableInspector
               schemas={level.schemaPreview}
@@ -426,12 +421,12 @@ export function GamePlayPage() {
           </div>
         </div>
 
-        {/* MOBILE TAB BAR (< lg) for effortless thumb switching */}
+        {/* MOBILE TAB BAR (< lg) */}
         <div className="lg:hidden">
           <div
             role="tablist"
             aria-label="Panel permainan seluler"
-            className="grid grid-cols-4 gap-1.5 rounded-2xl border-2.5 border-[var(--color-border)] bg-[var(--color-card)] p-1.5 shadow-sm"
+            className="grid grid-cols-4 gap-1.5 rounded-md border-2.5 border-[var(--color-border)] bg-[var(--color-card)] p-1.5 shadow-[4px_4px_0px_0px_var(--color-shadow)]"
           >
             {(
               [
@@ -455,18 +450,18 @@ export function GamePlayPage() {
                     sfx.playClick();
                     setMobileTab(tab.id);
                   }}
-                  className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-xl text-xs font-extrabold transition ${
+                  className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded border-2 font-mono text-xs font-black uppercase transition ${
                     active
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]'
+                      ? 'border-[#141414] bg-[#b8f229] text-[#141414]'
+                      : 'border-transparent text-[var(--color-muted-foreground)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{tab.label}</span>
                   {hasBadge && !active && (
                     <span
-                      className={`h-2 w-2 rounded-full ${
-                        syntaxError ? 'bg-red-500' : grading?.isCorrect ? 'bg-emerald-500' : 'bg-amber-500'
+                      className={`h-2 w-2 rounded-xs border border-[#141414] ${
+                        syntaxError ? 'bg-[#ff5e7e]' : grading?.isCorrect ? 'bg-[#b8f229]' : 'bg-[#ff9f1c]'
                       }`}
                     />
                   )}
@@ -490,7 +485,7 @@ export function GamePlayPage() {
                 {syntaxError && (
                   <div
                     role="alert"
-                    className="rounded-xl border-2 border-red-400 bg-red-50 p-3 font-mono text-xs text-red-900 dark:border-red-700 dark:bg-red-950/60 dark:text-red-100"
+                    className="rounded border-2.5 border-[var(--color-border)] bg-[#ffe4ea] p-3 font-mono text-xs font-bold text-[#141414] dark:bg-[#3a1622] dark:text-[#f6f2e6]"
                   >
                     {syntaxError}
                   </div>
