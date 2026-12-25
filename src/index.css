@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light dark;
+
   --color-primary: #4f46e5;
   --color-on-primary: #ffffff;
   --color-secondary: #818cf8;
@@ -8,20 +12,30 @@
   --color-accent: #ea580c;
   --color-accent-dark: #c2410c;
   --color-on-accent: #ffffff;
-  --color-background: #eef2ff;
-  --color-foreground: #1e1b4b;
-  --color-card: #ffffff;
-  --color-card-foreground: #1e1b4b;
-  --color-muted: #ebeef8;
-  --color-muted-foreground: #475569;
-  --color-border: #c7d2fe;
+
+  --color-background: light-dark(#eef2ff, #0b1024);
+  --color-foreground: light-dark(#1e1b4b, #eef2ff);
+  --color-card: light-dark(#ffffff, #151c38);
+  --color-card-foreground: light-dark(#1e1b4b, #f1f5ff);
+  --color-panel: light-dark(#f8faff, #1b2447);
+  --color-muted: light-dark(#ebeef8, #1e284d);
+  --color-muted-foreground: light-dark(#475569, #b6c2e2);
+  --color-border: light-dark(#c7d2fe, #313d6e);
   --color-destructive: #dc2626;
   --color-success: #16a34a;
-  --color-ring: #4f46e5;
+  --color-ring: #6366f1;
 
   --font-display: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 @layer base {
@@ -33,6 +47,13 @@
       radial-gradient(circle at 12% 8%, rgba(129, 140, 248, 0.18), transparent 36%),
       radial-gradient(circle at 88% 12%, rgba(251, 146, 60, 0.14), transparent 32%);
     min-height: 100dvh;
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.22), transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.14), transparent 34%);
   }
 
   h1, h2, h3, .font-display {
@@ -44,9 +65,10 @@
   }
 }
 
-/* Claymorphism Component Primitives (from MASTER.md) */
+/* Claymorphism Component Primitives (Light + Dark Adaptive) */
 .clay-card {
   background: var(--color-card);
+  color: var(--color-card-foreground);
   border: 3px solid var(--color-border);
   border-radius: 1.35rem;
   box-shadow:
@@ -55,13 +77,27 @@
     inset 0 2px 0 0 rgba(255, 255, 255, 0.95);
 }
 
+.dark .clay-card {
+  box-shadow:
+    0 12px 28px -6px rgba(2, 6, 23, 0.6),
+    0 4px 0 0 rgba(49, 61, 110, 0.95),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.08);
+}
+
 .clay-panel {
-  background: #f8faff;
+  background: var(--color-panel);
+  color: var(--color-foreground);
   border: 2.5px solid var(--color-border);
   border-radius: 1.15rem;
   box-shadow:
     inset 0 2px 6px rgba(79, 70, 229, 0.06),
     0 4px 12px -4px rgba(30, 27, 75, 0.08);
+}
+
+.dark .clay-panel {
+  box-shadow:
+    inset 0 2px 8px rgba(2, 6, 23, 0.45),
+    0 4px 12px -4px rgba(2, 6, 23, 0.5);
 }
 
 .clay-btn-primary {
@@ -78,7 +114,7 @@
 }
 
 .clay-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
   transform: translateY(-1px);
   box-shadow:
     0 6px 0 0 #3730a3,
@@ -90,8 +126,7 @@
   transform: translateY(3px);
   box-shadow:
     0 2px 0 0 #3730a3,
-    0 4px 8px -4px rgba(79, 70, 229, 0.35),
-    inset 0 2px 0 0 rgba(255, 255, 255, 0.25);
+    0 4px 8px -4px rgba(79, 70, 229, 0.35);
 }
 
 .clay-btn-accent {
@@ -108,7 +143,7 @@
 }
 
 .clay-btn-accent:hover:not(:disabled) {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
   transform: translateY(-1px);
   box-shadow:
     0 6px 0 0 #9a3412,
@@ -124,45 +159,49 @@
 }
 
 .clay-btn-secondary {
-  background: #ffffff;
-  color: #1e1b4b;
-  border: 2.5px solid #c7d2fe;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 2.5px solid var(--color-border);
   border-radius: 1rem;
   box-shadow:
-    0 4px 0 0 #c7d2fe,
+    0 4px 0 0 var(--color-border),
     0 6px 12px -4px rgba(30, 27, 75, 0.1),
     inset 0 2px 0 0 rgba(255, 255, 255, 0.9);
   transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
   cursor: pointer;
 }
 
-.clay-btn-secondary:hover:not(:disabled) {
-  background: #f5f7ff;
-  transform: translateY(-1px);
+.dark .clay-btn-secondary {
   box-shadow:
-    0 5px 0 0 #a5b4fc,
-    0 8px 16px -4px rgba(79, 70, 229, 0.16);
+    0 4px 0 0 #263159,
+    0 6px 14px -4px rgba(2, 6, 23, 0.55),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.clay-btn-secondary:hover:not(:disabled) {
+  background: var(--color-panel);
+  transform: translateY(-1px);
 }
 
 .clay-btn-secondary:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 0 #c7d2fe;
+  box-shadow: 0 2px 0 0 var(--color-border);
 }
 
-/* Native <dialog> scroll containment & smooth top-layer styling (Modern Web Guidance) */
+/* Native <dialog> scroll containment & smooth top-layer styling */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   padding: 0;
   border: none;
   background: transparent;
-  max-width: min(92vw, 34rem);
+  max-width: min(94vw, 34rem);
   width: 100%;
   overflow: visible;
 }
 
 dialog::backdrop {
-  background: rgba(30, 27, 75, 0.55);
+  background: rgba(15, 23, 42, 0.68);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -174,6 +213,7 @@ dialog::backdrop {
   max-inline-size: 100%;
   max-block-size: 260px;
   container-type: inline-size;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sql-table-wrapper table {
@@ -188,18 +228,11 @@ dialog::backdrop {
   z-index: 2;
 }
 
-/* Subtle float animation gated behind reduced-motion preference */
-@keyframes soft-bob {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+/* Subtle horizontal scrollbar hiding for mobile helper chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-.animate-soft-bob {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: soft-bob 3s ease-in-out infinite;
-  }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

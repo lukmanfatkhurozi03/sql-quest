@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
 import { LEVELS } from '@/data/curriculum';
+import { LEVEL_TUTORIALS } from '@/data/tutorials';
 import { calculateStars, gradeQueryResult } from './grader';
 import { bindQueryToScene } from './scene-binder';
 import type { QueryResultData } from '@/types/game';
@@ -48,6 +49,16 @@ describe('SQL Quest Grader & Scene Binder', () => {
     expect(calculateStars(3, 0)).toBe(2);
     expect(calculateStars(2, 1)).toBe(2);
     expect(calculateStars(4, 2)).toBe(1);
+  });
+
+  it('provides a distinct pre-room tutorial for all 15 levels', () => {
+    for (const level of LEVELS) {
+      const tut = LEVEL_TUTORIALS[level.id];
+      expect(tut, `Missing tutorial for ${level.id}`).toBeDefined();
+      expect(tut.exampleSql.length).toBeGreaterThan(10);
+      expect(tut.inputTable.rows.length).toBeGreaterThan(0);
+      expect(tut.outputTable.rows.length).toBeGreaterThan(0);
+    }
   });
 
   it('triggers too_many_rows and moves all 5 students forward when WHERE is omitted', async () => {

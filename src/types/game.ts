@@ -168,3 +168,21 @@ export interface LeaderboardEntry {
   currentStreak: number;
   isCurrentUser?: boolean;
 }
+
+export interface TutorialExampleTable {
+  title: string;
+  columns: string[];
+  rows: (string | number)[][];
+}
+
+export interface LevelTutorial {
+  levelId: string;
+  conceptTag: string;
+  title: string;
+  intro: string;
+  caseTitle: string;
+  inputTable: TutorialExampleTable;
+  exampleSql: string;
+  outputTable: TutorialExampleTable;
+  takeaways: string[];
+}

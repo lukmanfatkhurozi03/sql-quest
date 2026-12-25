@@ -67,12 +67,12 @@ export function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6">
+    <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-7">
       {/* Player Card */}
-      <section className="clay-card mb-7 grid grid-cols-1 gap-6 p-6 md:grid-cols-12">
+      <section className="clay-card mb-6 grid grid-cols-1 gap-6 p-5 sm:mb-7 sm:p-6 md:grid-cols-12">
         <div className="flex flex-col items-center justify-center md:col-span-4">
-          <div className="rounded-3xl border-3 border-indigo-200 bg-indigo-50 p-4">
-            <CharacterSprite avatar={profile.avatarId} expression="happy" size={112} />
+          <div className="rounded-3xl border-3 border-[var(--color-border)] bg-[var(--color-panel)] p-4">
+            <CharacterSprite avatar={profile.avatarId} expression="happy" size={108} />
           </div>
           <span className="mt-3 rounded-full bg-indigo-600 px-3.5 py-1 text-xs font-extrabold text-white">
             {rank.title}
@@ -81,14 +81,14 @@ export function ProfilePage() {
 
         <div className="md:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="font-display text-3xl font-extrabold text-indigo-950">
+            <h1 className="font-display text-2xl font-extrabold text-[var(--color-foreground)] sm:text-3xl">
               Profil Pemain
             </h1>
             {!profile.isGuest && (
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="clay-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-red-700"
+                className="clay-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-red-600 dark:text-red-400"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Keluar
@@ -96,9 +96,12 @@ export function ProfilePage() {
             )}
           </div>
 
-          <form onSubmit={handleSaveName} className="mt-4 flex flex-wrap items-end gap-2.5">
-            <div className="min-w-[200px] flex-1">
-              <label htmlFor="profile-username" className="block text-xs font-bold text-indigo-900">
+          <form onSubmit={handleSaveName} className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <label
+                htmlFor="profile-username"
+                className="block text-xs font-bold text-[var(--color-foreground)]"
+              >
                 Nama Pemain
               </label>
               <input
@@ -107,12 +110,12 @@ export function ProfilePage() {
                 maxLength={24}
                 value={usernameInput}
                 onChange={(e) => setUsernameInput(e.target.value)}
-                className="mt-1 w-full rounded-xl border-2 border-indigo-200 bg-slate-50 px-3 py-2 text-sm font-bold text-indigo-950 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                className="mt-1 min-h-[44px] w-full rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-panel)] px-3 py-2 text-sm font-bold text-[var(--color-foreground)] focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="clay-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm font-extrabold"
+              className="clay-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2 text-sm font-extrabold"
             >
               {savedNotice ? (
                 <>
@@ -127,8 +130,10 @@ export function ProfilePage() {
 
           {/* Avatar Picker */}
           <div className="mt-4">
-            <div className="mb-2 text-xs font-bold text-indigo-900">Pilih Avatar Karakter</div>
-            <div className="flex flex-wrap gap-2">
+            <div className="mb-2 text-xs font-bold text-[var(--color-foreground)]">
+              Pilih Avatar Karakter
+            </div>
+            <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap">
               {AVATAR_OPTIONS.map((av) => {
                 const selected = profile.avatarId === av.id;
                 return (
@@ -139,14 +144,16 @@ export function ProfilePage() {
                       sfx.playClick();
                       void updateLocalProfile({ avatarId: av.id });
                     }}
-                    className={`cursor-pointer flex flex-col items-center rounded-2xl border-2.5 p-2 transition ${
+                    className={`cursor-pointer flex flex-col items-center rounded-2xl border-2.5 p-1.5 transition sm:p-2 ${
                       selected
-                        ? 'border-indigo-600 bg-indigo-50 shadow-sm'
-                        : 'border-indigo-100 bg-white hover:border-indigo-300'
+                        ? 'border-indigo-600 bg-indigo-50 shadow-sm dark:bg-indigo-950/70'
+                        : 'border-[var(--color-border)] bg-[var(--color-card)] hover:border-indigo-400'
                     }`}
                   >
-                    <CharacterSprite avatar={av.id} shirtColor={av.color} size={46} />
-                    <span className="mt-1 text-[11px] font-bold text-indigo-950">{av.label}</span>
+                    <CharacterSprite avatar={av.id} shirtColor={av.color} size={44} />
+                    <span className="mt-1 text-[10px] font-bold text-[var(--color-foreground)] sm:text-[11px]">
+                      {av.label}
+                    </span>
                   </button>
                 );
               })}
@@ -163,10 +170,14 @@ export function ProfilePage() {
             ].map((s) => (
               <div
                 key={s.label}
-                className="rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-3 text-center"
+                className="rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-panel)] p-3 text-center"
               >
-                <div className="font-display text-xl font-extrabold text-indigo-950">{s.val}</div>
-                <div className="text-[11px] font-bold text-slate-600">{s.label}</div>
+                <div className="font-display text-xl font-extrabold text-[var(--color-foreground)]">
+                  {s.val}
+                </div>
+                <div className="text-[11px] font-bold text-[var(--color-muted-foreground)]">
+                  {s.label}
+                </div>
               </div>
             ))}
           </div>
@@ -174,19 +185,19 @@ export function ProfilePage() {
       </section>
 
       {/* Badges Gallery */}
-      <section className="clay-card p-6">
+      <section className="clay-card p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-2xl font-extrabold text-indigo-950">
+            <h2 className="font-display text-2xl font-extrabold text-[var(--color-foreground)]">
               Koleksi Badge & Achievement
             </h2>
-            <p className="text-xs font-medium text-slate-600">
+            <p className="text-xs font-medium text-[var(--color-muted-foreground)]">
               {unlockedBadges.length} dari {BADGES.length} badge telah dibuka
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {BADGES.map((badge) => {
             const unlocked = unlockedBadges.includes(badge.id);
             return (
@@ -194,25 +205,27 @@ export function ProfilePage() {
                 key={badge.id}
                 className={`flex items-start gap-3 rounded-2xl border-2.5 p-4 ${
                   unlocked
-                    ? 'border-amber-300 bg-amber-50/75'
-                    : 'border-slate-200 bg-slate-50/70 opacity-70'
+                    ? 'border-amber-300 bg-amber-50/75 dark:border-amber-700 dark:bg-amber-950/45'
+                    : 'border-[var(--color-border)] bg-[var(--color-panel)] opacity-75'
                 }`}
               >
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 ${
                     unlocked
                       ? 'border-amber-400 bg-amber-400 text-slate-950'
-                      : 'border-slate-300 bg-slate-200 text-slate-500'
+                      : 'border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
                   }`}
                 >
                   {unlocked ? <BadgeIcon icon={badge.icon} /> : <Lock className="h-4 w-4" aria-hidden="true" />}
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-indigo-950">
+                  <h3 className="font-display text-base font-extrabold text-[var(--color-foreground)]">
                     {badge.title}
                   </h3>
-                  <p className="mt-0.5 text-xs leading-snug text-slate-600">{badge.description}</p>
-                  <span className="mt-1.5 inline-block rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700">
+                  <p className="mt-0.5 text-xs leading-snug text-[var(--color-muted-foreground)]">
+                    {badge.description}
+                  </p>
+                  <span className="mt-1.5 inline-block rounded-md bg-[var(--color-card)] px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
                     {unlocked ? 'Terbuka' : `+${badge.xpReward} XP`}
                   </span>
                 </div>

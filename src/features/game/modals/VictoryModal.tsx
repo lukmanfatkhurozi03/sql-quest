@@ -61,27 +61,33 @@ export function VictoryModal({
       }}
       className="p-3"
     >
-      <div className="clay-card relative overflow-hidden bg-white p-6 text-center">
+      <div className="clay-card relative overflow-hidden p-5 text-center sm:p-6">
         <button
           type="button"
           onClick={onClose}
           aria-label="Tutup dialog kemenangan"
-          className="absolute top-4 right-4 cursor-pointer rounded-xl border-2 border-indigo-200 bg-indigo-50 p-1.5 text-indigo-800 transition hover:bg-indigo-100"
+          className="absolute top-4 right-4 cursor-pointer rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-muted)] p-1.5 text-[var(--color-foreground)] transition hover:border-indigo-400"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
+        <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           MISI SELESAI!
         </div>
 
-        <h1 id="victory-modal-title" className="font-display text-2xl font-extrabold text-indigo-950">
+        <h1
+          id="victory-modal-title"
+          className="font-display text-2xl font-extrabold text-[var(--color-foreground)]"
+        >
           {levelTitle}
         </h1>
 
         {/* Stars Row */}
-        <div className="my-4 flex items-center justify-center gap-2.5" aria-label={`Meraih ${starsEarned} dari 3 bintang`}>
+        <div
+          className="my-4 flex items-center justify-center gap-2.5"
+          aria-label={`Meraih ${starsEarned} dari 3 bintang`}
+        >
           {[1, 2, 3].map((idx) => {
             const filled = idx <= starsEarned;
             return (
@@ -95,7 +101,7 @@ export function VictoryModal({
                   className={`h-11 w-11 ${
                     filled
                       ? 'fill-amber-400 text-amber-500 drop-shadow-sm'
-                      : 'fill-slate-200 text-slate-300'
+                      : 'fill-slate-200 text-slate-300 dark:fill-slate-700 dark:text-slate-600'
                   }`}
                   aria-hidden="true"
                 />
@@ -105,22 +111,22 @@ export function VictoryModal({
         </div>
 
         {/* XP Earned Pill */}
-        <div className="mb-4 inline-flex items-center gap-2 rounded-2xl border-2 border-indigo-200 bg-indigo-50 px-4 py-1.5 text-sm font-extrabold text-indigo-900">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-muted)] px-4 py-1.5 text-sm font-extrabold text-indigo-700 dark:text-indigo-200">
           <span>{xpDelta > 0 ? `+${xpDelta} XP Diraih!` : 'Level Sudah Dikuasai!'}</span>
         </div>
 
         {/* Unlocked Badges */}
         {unlockedBadgeDetails.length > 0 && (
-          <div className="mb-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-left">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-900">
-              <Award className="h-4 w-4 text-amber-600" aria-hidden="true" />
+          <div className="mb-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3 text-left dark:border-amber-700 dark:bg-amber-950/60">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-200">
+              <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               Badge Baru Terbuka!
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {unlockedBadgeDetails.map((b) => (
                 <span
                   key={b.id}
-                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-amber-950 shadow-xs"
+                  className="rounded-lg bg-[var(--color-card)] px-2.5 py-1 text-xs font-bold text-[var(--color-foreground)] shadow-xs"
                 >
                   {b.title}
                 </span>
@@ -130,16 +136,18 @@ export function VictoryModal({
         )}
 
         {/* Learning takeaway */}
-        <div className="mb-5 rounded-2xl border-2 border-indigo-100 bg-slate-50 p-3.5 text-left text-xs leading-relaxed text-slate-700">
-          <div className="mb-1 font-bold text-indigo-900">Konsep Data Analyst:</div>
+        <div className="mb-5 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-panel)] p-3.5 text-left text-xs leading-relaxed text-[var(--color-muted-foreground)]">
+          <div className="mb-1 font-bold text-indigo-700 dark:text-indigo-300">
+            Konsep Data Analyst:
+          </div>
           <p>{explanationMd}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-col-reverse items-stretch justify-center gap-2.5 sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={onClose}
-            className="clay-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold"
+            className="clay-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Ulangi Level
@@ -148,7 +156,7 @@ export function VictoryModal({
             type="button"
             autoFocus
             onClick={onNextLevel}
-            className="clay-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-extrabold"
+            className="clay-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-extrabold"
           >
             {hasNextLevel ? 'Misi Berikutnya' : 'Kembali ke Peta Dunia'}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

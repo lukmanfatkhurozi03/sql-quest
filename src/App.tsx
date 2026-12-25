@@ -23,7 +23,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
-          <div className="flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col pb-20 md:pb-0">
             <GameNavbar />
             <div className="flex-1">
               <Routes>
@@ -35,7 +35,7 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </div>
-            <footer className="mt-10 border-t-2 border-indigo-200/80 bg-white/70 py-5 text-center text-xs font-semibold text-slate-600">
+            <footer className="mt-10 border-t-2 border-[var(--color-border)] bg-[var(--color-card)]/75 py-5 text-center text-xs font-semibold text-[var(--color-muted-foreground)]">
               SQL Quest — Web Game Latihan SQL untuk Data Analyst • Powered by React, PGlite & Supabase
             </footer>
           </div>
