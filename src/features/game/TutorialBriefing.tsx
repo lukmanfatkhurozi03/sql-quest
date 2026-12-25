@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, CheckCircle2, Code2, Lightbulb, Sparkles } from 'lucide-react';
 import type { Chapter, GameLevel, LevelTutorial } from '@/types/game';
+import { Magnetic } from '@/components/motion/MagneticButton';
 import { CharacterSprite } from './stage/CharacterSprite';
 
 interface TutorialBriefingProps {
@@ -160,14 +161,16 @@ export function TutorialBriefing({
             <p className="font-mono text-xs font-bold text-[var(--color-muted-foreground)] uppercase">
               SIAP PRAKTIK DI RUANGAN SEKARANG?
             </p>
-            <button
-              type="button"
-              onClick={onEnterRoom}
-              className="neo-btn-accent inline-flex min-h-[48px] items-center justify-center gap-2 px-6 py-3 text-sm font-black uppercase sm:text-base"
-            >
-              Saya Paham, Masuk Ruangan!
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <Magnetic className="w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onEnterRoom}
+                className="neo-btn-accent inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 py-3 text-sm font-black uppercase sm:w-auto sm:text-base"
+              >
+                Saya Paham, Masuk Ruangan!
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </Magnetic>
           </div>
         </div>
       </div>

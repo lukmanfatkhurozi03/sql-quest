@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   BookOpen,
@@ -80,7 +81,8 @@ export function GamePlayPage() {
   const [showTutorial, setShowTutorial] = useState<boolean>(() => !hasSeenTutorial(level.id));
   const [mobileTab, setMobileTab] = useState<MobileTab>('editor');
 
-  const [sqlText, setSqlText] = useState(level.starterSql);
+  // SQL Console selalu dimulai dalam keadaan kosong agar pemain menulis SQL dari nol
+  const [sqlText, setSqlText] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [revealedHints, setRevealedHints] = useState(0);
@@ -104,10 +106,9 @@ export function GamePlayPage() {
   }>({ stars: 0, xpDelta: 0, badges: [] });
 
   useEffect(() => {
-    const savedBestSql = useGameStore.getState().progress[level.id]?.bestSql;
     setShowTutorial(!hasSeenTutorial(level.id));
     setMobileTab('editor');
-    setSqlText(savedBestSql || level.starterSql);
+    setSqlText('');
     setAttempts(0);
     setRevealedHints(0);
     setShowSolution(false);
@@ -222,7 +223,7 @@ export function GamePlayPage() {
 
   const handleReset = useCallback(() => {
     sfx.playClick();
-    setSqlText(level.starterSql);
+    setSqlText('');
     setResult(null);
     setGrading(null);
     setSyntaxError(null);
@@ -303,18 +304,8 @@ export function GamePlayPage() {
 
       {showSolution && (
         <div className="mt-3 rounded border-2.5 border-[var(--color-border)] bg-[#141414] p-3">
-          <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] font-black text-[#b8f229] uppercase">
-            <span>Contoh Solusi</span>
-            <button
-              type="button"
-              onClick={() => {
-                setSqlText(level.solutionSql);
-                setMobileTab('editor');
-              }}
-              className="cursor-pointer rounded border-2 border-[#141414] bg-[#b8f229] px-2.5 py-0.5 text-[#141414]"
-            >
-              Salin
-            </button>
+          <div className="mb-1.5 font-mono text-[11px] font-black text-[#b8f229] uppercase">
+            Contoh Solusi (Ketik ulang di console untuk berlatih)
           </div>
           <code className="block whitespace-pre-wrap font-mono text-xs text-[#f6f2e6]">
             {level.solutionSql}
@@ -421,7 +412,7 @@ export function GamePlayPage() {
           </div>
         </div>
 
-        {/* MOBILE TAB BAR (< lg) */}
+        {/* MOBILE TAB BAR (< lg) WITH TAB PILL GLIDE */}
         <div className="lg:hidden">
           <div
             role="tablist"
@@ -450,21 +441,28 @@ export function GamePlayPage() {
                     sfx.playClick();
                     setMobileTab(tab.id);
                   }}
-                  className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded border-2 font-mono text-xs font-black uppercase transition ${
-                    active
-                      ? 'border-[#141414] bg-[#b8f229] text-[#141414]'
-                      : 'border-transparent text-[var(--color-muted-foreground)]'
+                  className={`relative flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded font-mono text-xs font-black uppercase transition-colors ${
+                    active ? 'text-[#141414]' : 'text-[var(--color-muted-foreground)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                  {hasBadge && !active && (
-                    <span
-                      className={`h-2 w-2 rounded-xs border border-[#141414] ${
-                        syntaxError ? 'bg-[#ff5e7e]' : grading?.isCorrect ? 'bg-[#b8f229]' : 'bg-[#ff9f1c]'
-                      }`}
+                  {active && (
+                    <motion.span
+                      layoutId="mobile-play-tab-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                      className="absolute inset-0 rounded border-2 border-[#141414] bg-[#b8f229] shadow-[2px_2px_0px_0px_#141414]"
                     />
                   )}
+                  <span className="relative z-10 inline-flex items-center gap-1">
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    {hasBadge && !active && (
+                      <span
+                        className={`h-2 w-2 rounded-xs border border-[#141414] ${
+                          syntaxError ? 'bg-[#ff5e7e]' : grading?.isCorrect ? 'bg-[#b8f229]' : 'bg-[#ff9f1c]'
+                        }`}
+                      />
+                    )}
+                  </span>
                 </button>
               );
             })}

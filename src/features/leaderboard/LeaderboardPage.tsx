@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Award, Flame, Star, Trophy } from 'lucide-react';
 import { getRankInfo } from '@/data/curriculum';
 import { CharacterSprite } from '@/features/game/stage/CharacterSprite';
+import { VelocityTilt } from '@/components/motion/VelocityTilt';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { useGameStore } from '@/store/gameStore';
 import type { LeaderboardEntry } from '@/types/game';
@@ -63,24 +64,26 @@ export function LeaderboardPage() {
                   ? 'h-16 bg-[#ff5e7e] text-[#141414]'
                   : 'h-12 bg-[#ff9f1c] text-[#141414]';
               return (
-                <div key={player.username} className="flex w-28 flex-col items-center sm:w-40">
-                  <CharacterSprite
-                    avatar={player.avatarId}
-                    expression={isFirst ? 'happy' : 'selected'}
-                    size={isFirst ? 78 : 66}
-                  />
-                  <div className="mt-1 max-w-full truncate text-center font-display text-xs font-bold text-[var(--color-foreground)] uppercase sm:text-sm">
-                    {player.username}
+                <VelocityTilt key={player.username} maxTilt={6} velocityBoost={0.18} className="w-28 sm:w-40">
+                  <div className="flex flex-col items-center">
+                    <CharacterSprite
+                      avatar={player.avatarId}
+                      expression={isFirst ? 'happy' : 'selected'}
+                      size={isFirst ? 78 : 66}
+                    />
+                    <div className="mt-1 max-w-full truncate text-center font-display text-xs font-bold text-[var(--color-foreground)] uppercase sm:text-sm">
+                      {player.username}
+                    </div>
+                    <div className="mb-2 rounded border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2 py-0.5 font-mono text-[11px] font-black text-[var(--color-foreground)]">
+                      {player.totalXp} XP
+                    </div>
+                    <div
+                      className={`flex w-full items-center justify-center gap-1 rounded-t-md border-3 border-[var(--color-border)] font-display text-lg font-black shadow-[4px_4px_0px_0px_var(--color-shadow)] sm:text-2xl ${pedestal}`}
+                    >
+                      <Award className="h-4 w-4" aria-hidden="true" />#{player.rank}
+                    </div>
                   </div>
-                  <div className="mb-2 rounded border-2 border-[var(--color-border)] bg-[var(--color-card)] px-2 py-0.5 font-mono text-[11px] font-black text-[var(--color-foreground)]">
-                    {player.totalXp} XP
-                  </div>
-                  <div
-                    className={`flex w-full items-center justify-center gap-1 rounded-t-md border-3 border-[var(--color-border)] font-display text-lg font-black shadow-[4px_4px_0px_0px_var(--color-shadow)] sm:text-2xl ${pedestal}`}
-                  >
-                    <Award className="h-4 w-4" aria-hidden="true" />#{player.rank}
-                  </div>
-                </div>
+                </VelocityTilt>
               );
             })}
           </div>

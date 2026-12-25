@@ -10,6 +10,8 @@ import {
   Star,
 } from 'lucide-react';
 import { CHAPTERS, LEVELS, getRankInfo } from '@/data/curriculum';
+import { Magnetic } from '@/components/motion/MagneticButton';
+import { VelocityTilt } from '@/components/motion/VelocityTilt';
 import { useGameStore } from '@/store/gameStore';
 import { sfx } from '@/lib/audio/sfx';
 
@@ -80,14 +82,16 @@ export function WorldMapPage() {
             </div>
           </div>
 
-          <Link
-            to={`/play/${nextUnfinished.slug}`}
-            onClick={() => sfx.playClick()}
-            className="neo-btn-accent inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 px-5 py-3 text-sm font-black uppercase sm:flex-none"
-          >
-            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-            Main Level {nextUnfinished.orderIndex}
-          </Link>
+          <Magnetic className="flex-1 sm:flex-none">
+            <Link
+              to={`/play/${nextUnfinished.slug}`}
+              onClick={() => sfx.playClick()}
+              className="neo-btn-accent inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-5 py-3 text-sm font-black uppercase sm:w-auto"
+            >
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              Main Level {nextUnfinished.orderIndex}
+            </Link>
+          </Magnetic>
         </div>
       </section>
 
@@ -141,76 +145,77 @@ export function WorldMapPage() {
                   const isCurrent = lvl.id === nextUnfinished.id;
 
                   return (
-                    <Link
-                      key={lvl.id}
-                      to={`/play/${lvl.slug}`}
-                      onClick={() => sfx.playClick()}
-                      className={`group flex flex-col justify-between rounded-md border-2.5 border-[var(--color-border)] p-4 transition-transform duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 ${
-                        isDone
-                          ? 'bg-[#e8fcd9] shadow-[4px_4px_0px_0px_var(--color-shadow)] dark:bg-[#193022]'
-                          : isCurrent
-                            ? 'bg-[#efe6ff] shadow-[5px_5px_0px_0px_#6d28d9] dark:bg-[#2a1f4d] dark:shadow-[5px_5px_0px_0px_#b8f229]'
-                            : 'bg-[var(--color-card)] shadow-[4px_4px_0px_0px_var(--color-shadow)]'
-                      }`}
-                    >
-                      <div>
-                        <div className="mb-2.5 flex items-center justify-between">
-                          <span
-                            className={`inline-flex h-8 w-8 items-center justify-center rounded border-2 border-[var(--color-border)] font-mono text-sm font-black ${
-                              isDone
-                                ? 'bg-[#b8f229] text-[#141414]'
-                                : isCurrent
-                                  ? 'bg-[#6d28d9] text-white'
-                                  : 'bg-[var(--color-panel)] text-[var(--color-foreground)]'
-                            }`}
-                          >
-                            {lvl.orderIndex}
-                          </span>
-
-                          {isDone ? (
-                            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-[#b8f229]" aria-hidden="true" />
-                          ) : isCurrent ? (
-                            <span className="rounded border-2 border-[#141414] bg-[#ff5e7e] px-2 py-0.5 font-mono text-[10px] font-black text-[#141414] uppercase">
-                              NEXT
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <h3 className="font-display text-base font-bold leading-snug text-[var(--color-foreground)] uppercase">
-                          {lvl.title}
-                        </h3>
-
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {lvl.topics.slice(0, 2).map((t) => (
+                    <VelocityTilt key={lvl.id} maxTilt={5.5} velocityBoost={0.18}>
+                      <Link
+                        to={`/play/${lvl.slug}`}
+                        onClick={() => sfx.playClick()}
+                        className={`group flex h-full flex-col justify-between rounded-md border-2.5 border-[var(--color-border)] p-4 transition-colors duration-100 ${
+                          isDone
+                            ? 'bg-[#e8fcd9] shadow-[4px_4px_0px_0px_var(--color-shadow)] dark:bg-[#193022]'
+                            : isCurrent
+                              ? 'bg-[#efe6ff] shadow-[5px_5px_0px_0px_#6d28d9] dark:bg-[#2a1f4d] dark:shadow-[5px_5px_0px_0px_#b8f229]'
+                              : 'bg-[var(--color-card)] shadow-[4px_4px_0px_0px_var(--color-shadow)]'
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-2.5 flex items-center justify-between">
                             <span
-                              key={t}
-                              className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--color-foreground)]"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between border-t-2 border-[var(--color-border)]/40 pt-2.5">
-                        <div className="flex items-center gap-0.5" aria-label={`${prog?.stars ?? 0} bintang`}>
-                          {[1, 2, 3].map((s) => (
-                            <Star
-                              key={s}
-                              className={`h-4 w-4 ${
-                                (prog?.stars ?? 0) >= s
-                                  ? 'fill-[#ff9f1c] text-[#141414] dark:text-[#ff9f1c]'
-                                  : 'fill-slate-200 text-slate-400 dark:fill-slate-700 dark:text-slate-600'
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded border-2 border-[var(--color-border)] font-mono text-sm font-black ${
+                                isDone
+                                  ? 'bg-[#b8f229] text-[#141414]'
+                                  : isCurrent
+                                    ? 'bg-[#6d28d9] text-white'
+                                    : 'bg-[var(--color-panel)] text-[var(--color-foreground)]'
                               }`}
-                              aria-hidden="true"
-                            />
-                          ))}
+                            >
+                              {lvl.orderIndex}
+                            </span>
+
+                            {isDone ? (
+                              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-[#b8f229]" aria-hidden="true" />
+                            ) : isCurrent ? (
+                              <span className="rounded border-2 border-[#141414] bg-[#ff5e7e] px-2 py-0.5 font-mono text-[10px] font-black text-[#141414] uppercase">
+                                NEXT
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <h3 className="font-display text-base font-bold leading-snug text-[var(--color-foreground)] uppercase">
+                            {lvl.title}
+                          </h3>
+
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {lvl.topics.slice(0, 2).map((t) => (
+                              <span
+                                key={t}
+                                className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--color-foreground)]"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <span className="font-mono text-[11px] font-black text-[#6d28d9] dark:text-[#b8f229]">
-                          +{lvl.baseXp} XP
-                        </span>
-                      </div>
-                    </Link>
+
+                        <div className="mt-4 flex items-center justify-between border-t-2 border-[var(--color-border)]/40 pt-2.5">
+                          <div className="flex items-center gap-0.5" aria-label={`${prog?.stars ?? 0} bintang`}>
+                            {[1, 2, 3].map((s) => (
+                              <Star
+                                key={s}
+                                className={`h-4 w-4 ${
+                                  (prog?.stars ?? 0) >= s
+                                    ? 'fill-[#ff9f1c] text-[#141414] dark:text-[#ff9f1c]'
+                                    : 'fill-slate-200 text-slate-400 dark:fill-slate-700 dark:text-slate-600'
+                                }`}
+                                aria-hidden="true"
+                              />
+                            ))}
+                          </div>
+                          <span className="font-mono text-[11px] font-black text-[#6d28d9] dark:text-[#b8f229]">
+                            +{lvl.baseXp} XP
+                          </span>
+                        </div>
+                      </Link>
+                    </VelocityTilt>
                   );
                 })}
               </div>

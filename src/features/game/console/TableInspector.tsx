@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { Database, KeyRound, Table2 } from 'lucide-react';
 import type { QueryResultData, TableSchemaPreview } from '@/types/game';
 
@@ -34,14 +35,23 @@ export function TableInspector({ schemas, previews, loading }: TableInspectorPro
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTable(tbl.tableName)}
-                className={`cursor-pointer inline-flex min-h-[34px] items-center gap-1 rounded border-2 border-[var(--color-border)] px-2.5 py-1 font-mono text-xs font-black transition ${
+                className={`relative cursor-pointer inline-flex min-h-[34px] items-center gap-1 rounded px-2.5 py-1 font-mono text-xs font-black transition-colors ${
                   active
-                    ? 'bg-[#6d28d9] text-white shadow-[2px_2px_0px_0px_var(--color-shadow)]'
-                    : 'bg-[var(--color-panel)] text-[var(--color-foreground)] hover:bg-[var(--color-muted)]'
+                    ? 'text-white'
+                    : 'border-2 border-[var(--color-border)] bg-[var(--color-panel)] text-[var(--color-foreground)] hover:bg-[var(--color-muted)]'
                 }`}
               >
-                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {tbl.tableName}
+                {active && (
+                  <motion.span
+                    layoutId="table-inspector-pill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className="absolute inset-0 rounded border-2 border-[var(--color-border)] bg-[#6d28d9] shadow-[2px_2px_0px_0px_var(--color-shadow)]"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1">
+                  <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {tbl.tableName}
+                </span>
               </button>
             );
           })}

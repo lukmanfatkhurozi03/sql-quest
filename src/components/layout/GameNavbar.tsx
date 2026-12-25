@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { motion } from 'motion/react';
 import {
   Flame,
   Gamepad2,
@@ -25,7 +26,21 @@ import {
 } from '@/lib/theme/theme';
 import { sfx } from '@/lib/audio/sfx';
 
+const DESKTOP_NAV = [
+  { to: '/map', label: 'Peta', icon: Map },
+  { to: '/leaderboard', label: 'Peringkat', icon: Trophy },
+  { to: '/profile', label: 'Profil', icon: User },
+] as const;
+
+const MOBILE_NAV = [
+  { to: '/', label: 'Beranda', icon: Home },
+  { to: '/map', label: 'Peta', icon: Map },
+  { to: '/leaderboard', label: 'Rank', icon: Trophy },
+  { to: '/profile', label: 'Profil', icon: User },
+] as const;
+
 export function GameNavbar() {
+  const location = useLocation();
   const profile = useGameStore((s) => s.profile);
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
@@ -42,23 +57,11 @@ export function GameNavbar() {
     setTheme(toggleThemeScheme());
   };
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-md border-2 px-3 py-1.5 text-xs font-extrabold tracking-wide uppercase transition ${
-      isActive
-        ? 'border-[var(--color-border)] bg-[#b8f229] text-[#141414] shadow-[3px_3px_0px_0px_var(--color-shadow)]'
-        : 'border-transparent text-[var(--color-foreground)] hover:border-[var(--color-border)] hover:bg-[var(--color-panel)]'
-    }`;
-
-  const mobileTabClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-md border-2 px-1 py-1 text-[10px] font-black uppercase tracking-wide transition ${
-      isActive
-        ? 'border-[var(--color-border)] bg-[#b8f229] text-[#141414] shadow-[2px_2px_0px_0px_var(--color-shadow)]'
-        : 'border-transparent text-[var(--color-muted-foreground)]'
-    }`;
+  const isRouteActive = (to: string) =>
+    to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
   return (
     <>
-      {/* Full-width architectural Neo-Brutalist top bar (distinct from floating pill style) */}
       <header className="sticky top-0 z-30 border-b-3 border-[var(--color-border)] bg-[var(--color-card)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
           {/* Square-cut Zine Brand Block */}
@@ -84,20 +87,37 @@ export function GameNavbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-2 md:flex">
-            <NavLink to="/map" className={navLinkClass}>
-              <Map className="h-4 w-4" aria-hidden="true" />
-              <span>Peta</span>
-            </NavLink>
-            <NavLink to="/leaderboard" className={navLinkClass}>
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-              <span>Peringkat</span>
-            </NavLink>
-            <NavLink to="/profile" className={navLinkClass}>
-              <User className="h-4 w-4" aria-hidden="true" />
-              <span>Profil</span>
-            </NavLink>
+          {/* Desktop Navigation with Tab Pill Glide */}
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1.5 md:flex">
+            {DESKTOP_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => sfx.playClick()}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-extrabold tracking-wide uppercase transition-colors ${
+                    active
+                      ? 'text-[#141414]'
+                      : 'text-[var(--color-foreground)] hover:text-[#6d28d9] dark:hover:text-[#b8f229]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-nav-pill"
+                      transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                      className="absolute inset-0 rounded-md border-2 border-[var(--color-border)] bg-[#b8f229] shadow-[3px_3px_0px_0px_var(--color-shadow)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Player HUD + Theme + Audio + Auth */}
@@ -170,28 +190,39 @@ export function GameNavbar() {
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar with Tab Pill Glide */}
       <nav
         aria-label="Navigasi seluler"
         className="fixed inset-x-0 bottom-0 z-30 border-t-3 border-[var(--color-border)] bg-[var(--color-card)] px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] md:hidden"
       >
         <div className="mx-auto flex max-w-md items-center gap-1.5">
-          <NavLink to="/" end className={mobileTabClass}>
-            <Home className="h-4 w-4" aria-hidden="true" />
-            <span>Beranda</span>
-          </NavLink>
-          <NavLink to="/map" className={mobileTabClass}>
-            <Map className="h-4 w-4" aria-hidden="true" />
-            <span>Peta</span>
-          </NavLink>
-          <NavLink to="/leaderboard" className={mobileTabClass}>
-            <Trophy className="h-4 w-4" aria-hidden="true" />
-            <span>Rank</span>
-          </NavLink>
-          <NavLink to="/profile" className={mobileTabClass}>
-            <User className="h-4 w-4" aria-hidden="true" />
-            <span>Profil</span>
-          </NavLink>
+          {MOBILE_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => sfx.playClick()}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-[10px] font-black tracking-wide uppercase transition-colors ${
+                  active ? 'text-[#141414]' : 'text-[var(--color-muted-foreground)]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-nav-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                    className="absolute inset-0 rounded-md border-2 border-[var(--color-border)] bg-[#b8f229] shadow-[2px_2px_0px_0px_var(--color-shadow)]"
+                  />
+                )}
+                <span className="relative z-10 flex flex-col items-center gap-0.5">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </nav>
 

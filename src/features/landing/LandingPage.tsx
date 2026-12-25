@@ -15,6 +15,8 @@ import {
   Trophy,
 } from 'lucide-react';
 import { CharacterSprite } from '@/features/game/stage/CharacterSprite';
+import { Magnetic } from '@/components/motion/MagneticButton';
+import { VelocityTilt } from '@/components/motion/VelocityTilt';
 import { sfx } from '@/lib/audio/sfx';
 
 const PREVIEW_STUDENTS = [
@@ -57,14 +59,16 @@ export function LandingPage() {
           </p>
 
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <Link
-              to="/play/ch1-panggil-juara"
-              onClick={() => sfx.playClick()}
-              className="neo-btn-accent inline-flex min-h-[50px] items-center justify-center gap-2 px-6 py-3 text-sm font-black tracking-wide uppercase"
-            >
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              Mulai Level 1
-            </Link>
+            <Magnetic className="w-full sm:w-auto">
+              <Link
+                to="/play/ch1-panggil-juara"
+                onClick={() => sfx.playClick()}
+                className="neo-btn-accent inline-flex min-h-[50px] w-full items-center justify-center gap-2 px-6 py-3 text-sm font-black tracking-wide uppercase sm:w-auto"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                Mulai Level 1
+              </Link>
+            </Magnetic>
             <Link
               to="/map"
               onClick={() => sfx.playClick()}
@@ -96,9 +100,10 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* ARCADE CABINET 2D LIVE DEMO FRAME */}
+        {/* ARCADE CABINET 2D LIVE DEMO FRAME WITH VELOCITY TILT */}
         <div className="lg:col-span-6">
-          <div className="neo-card-accent overflow-hidden">
+          <VelocityTilt maxTilt={4.5} velocityBoost={0.16}>
+            <div className="neo-card-accent overflow-hidden">
             {/* Arcade Window Title Bar */}
             <div className="flex items-center justify-between border-b-3 border-[var(--color-border)] bg-[#6d28d9] px-4 py-2 text-white">
               <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase">
@@ -180,6 +185,7 @@ export function LandingPage() {
               </div>
             </div>
           </div>
+          </VelocityTilt>
         </div>
       </section>
 
@@ -234,38 +240,40 @@ export function LandingPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="neo-card flex flex-col justify-between overflow-hidden">
-                <div>
-                  <div
-                    className={`flex items-center justify-between border-b-3 border-[var(--color-border)] px-4 py-3 ${item.headerBg}`}
-                  >
-                    <span className="inline-flex items-center gap-2 font-mono text-xs font-black uppercase">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      CHAPTER {item.num}
-                    </span>
-                    <span className="rounded border-2 border-[#141414] bg-white px-2 py-0.5 font-mono text-[10px] font-black text-[#141414]">
-                      {item.tag}
-                    </span>
+              <VelocityTilt key={item.title} maxTilt={6} velocityBoost={0.2}>
+                <div className="neo-card flex h-full flex-col justify-between overflow-hidden">
+                  <div>
+                    <div
+                      className={`flex items-center justify-between border-b-3 border-[var(--color-border)] px-4 py-3 ${item.headerBg}`}
+                    >
+                      <span className="inline-flex items-center gap-2 font-mono text-xs font-black uppercase">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        CHAPTER {item.num}
+                      </span>
+                      <span className="rounded border-2 border-[#141414] bg-white px-2 py-0.5 font-mono text-[10px] font-black text-[#141414]">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-display text-2xl font-bold text-[var(--color-foreground)] uppercase">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--color-muted-foreground)]">
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-2xl font-bold text-[var(--color-foreground)] uppercase">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--color-muted-foreground)]">
-                      {item.desc}
-                    </p>
+                  <div className="px-5 pb-5">
+                    <Link
+                      to={item.slug}
+                      className="neo-btn-secondary inline-flex min-h-[44px] w-full items-center justify-center gap-2 py-2 text-xs font-black uppercase"
+                    >
+                      Masuk Ruangan
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
-                <div className="px-5 pb-5">
-                  <Link
-                    to={item.slug}
-                    className="neo-btn-secondary inline-flex min-h-[44px] w-full items-center justify-center gap-2 py-2 text-xs font-black uppercase"
-                  >
-                    Masuk Ruangan
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+              </VelocityTilt>
             );
           })}
         </div>
@@ -286,13 +294,15 @@ export function LandingPage() {
               Mulai gratis tanpa perlu daftar — progres tersimpan otomatis dan bisa disinkronkan ke Supabase.
             </p>
           </div>
-          <Link
-            to="/map"
-            className="neo-btn-accent inline-flex min-h-[50px] shrink-0 items-center gap-2 px-6 py-3 text-sm font-black uppercase"
-          >
-            Buka Peta Dunia
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <Magnetic>
+            <Link
+              to="/map"
+              className="neo-btn-accent inline-flex min-h-[50px] shrink-0 items-center gap-2 px-6 py-3 text-sm font-black uppercase"
+            >
+              Buka Peta Dunia
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Magnetic>
         </div>
       </section>
     </main>
