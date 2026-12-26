@@ -20,7 +20,7 @@ export function WorldMapPage() {
   const progress = useGameStore((s) => s.progress);
   const rank = getRankInfo(profile.totalXp);
 
-  const completedCount = Object.values(progress).filter((p) => p.status === 'completed').length;
+  const completedCount = LEVELS.filter((l) => progress[l.id]?.status === 'completed').length;
   const nextUnfinished = LEVELS.find((l) => progress[l.id]?.status !== 'completed') ?? LEVELS[0];
 
   const getChapterStyle = (theme: string) => {

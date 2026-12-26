@@ -77,6 +77,14 @@ export function LandingPage() {
               Peta 36 Misi
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+            <Link
+              to="/jobs"
+              onClick={() => sfx.playClick()}
+              className="neo-btn-coral inline-flex min-h-[50px] items-center justify-center gap-2 px-5 py-3 text-sm font-black tracking-wide uppercase"
+            >
+              <Briefcase className="h-4 w-4" aria-hidden="true" />
+              Bursa Proyek
+            </Link>
           </div>
 
           {/* Brutalist Feature Stamps */}

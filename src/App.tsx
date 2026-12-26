@@ -6,6 +6,8 @@ import { GameNavbar } from '@/components/layout/GameNavbar';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { WorldMapPage } from '@/features/map/WorldMapPage';
 import { GamePlayPage } from '@/features/game/GamePlayPage';
+import { JobBoardPage } from '@/features/jobs/JobBoardPage';
+import { JobWorkspacePage } from '@/features/jobs/JobWorkspacePage';
 import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { useGameStore } from '@/store/gameStore';
@@ -30,6 +32,8 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/map" element={<WorldMapPage />} />
                 <Route path="/play/:levelSlug" element={<GamePlayPage />} />
+                <Route path="/jobs" element={<JobBoardPage />} />
+                <Route path="/jobs/:jobSlug" element={<JobWorkspacePage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

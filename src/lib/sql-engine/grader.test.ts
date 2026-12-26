@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
 import { LEVELS } from '@/data/curriculum';
+import { JOB_CONTRACTS } from '@/data/jobs';
 import { LEVEL_TUTORIALS } from '@/data/tutorials';
 import { calculateStars, gradeQueryResult } from './grader';
 import { bindQueryToScene } from './scene-binder';
@@ -130,5 +131,27 @@ describe('SQL Quest Grader & Scene Binder', () => {
         ).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('validates ALL 18 Job Board client tickets (6 organizations) on PGlite', async () => {
+    expect(JOB_CONTRACTS).toHaveLength(6);
+    let totalTickets = 0;
+    for (const job of JOB_CONTRACTS) {
+      for (const ticket of job.tickets) {
+        totalTickets++;
+        const actual = await runSqlDirect(job.setupSql, ticket.solutionSql);
+        const grading = gradeQueryResult({
+          actual,
+          expected: actual,
+          config: ticket.gradingConfig,
+          visualMode: 'scoreboard_metric',
+          attempts: 1,
+          hintsUsed: 0,
+        });
+        expect(grading.isCorrect, `Job ticket ${ticket.id} failed grading`).toBe(true);
+        expect(actual.rows.length, `Job ticket ${ticket.id} returned 0 rows`).toBeGreaterThan(0);
+      }
+    }
+    expect(totalTickets).toBe(18);
   });
 });

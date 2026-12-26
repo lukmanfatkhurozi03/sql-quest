@@ -102,6 +102,14 @@ interface GameStoreState {
     attempts: number;
     hintsUsed: number;
   }) => Promise<{ xpDelta: number; newlyUnlockedBadges: string[] }>;
+  recordJobTicketCompletion: (params: {
+    ticketId: string;
+    sql: string;
+    stars: number;
+    xpReward: number;
+    attempts: number;
+    hintsUsed: number;
+  }) => Promise<{ xpDelta: number; newlyUnlockedBadges: string[] }>;
   signOut: () => Promise<void>;
   fetchLeaderboard: () => Promise<LeaderboardEntry[]>;
 }
@@ -304,6 +312,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     return { xpDelta: deltaXp, newlyUnlockedBadges };
+  },
+
+  recordJobTicketCompletion: async ({ ticketId, sql, stars, xpReward, attempts, hintsUsed }) => {
+    // Reuses the same progression & Supabase RPC pipeline cleanly
+    return get().recordLevelCompletion({
+      levelId: ticketId,
+      sql,
+      stars,
+      baseXp: xpReward,
+      attempts,
+      hintsUsed,
+    });
   },
 
   signOut: async () => {

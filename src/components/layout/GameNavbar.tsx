@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { motion } from 'motion/react';
 import {
+  Briefcase,
   Flame,
   Gamepad2,
   Home,
@@ -28,6 +29,7 @@ import { sfx } from '@/lib/audio/sfx';
 
 const DESKTOP_NAV = [
   { to: '/map', label: 'Peta', icon: Map },
+  { to: '/jobs', label: 'Proyek', icon: Briefcase },
   { to: '/leaderboard', label: 'Peringkat', icon: Trophy },
   { to: '/profile', label: 'Profil', icon: User },
 ] as const;
@@ -35,6 +37,7 @@ const DESKTOP_NAV = [
 const MOBILE_NAV = [
   { to: '/', label: 'Beranda', icon: Home },
   { to: '/map', label: 'Peta', icon: Map },
+  { to: '/jobs', label: 'Proyek', icon: Briefcase },
   { to: '/leaderboard', label: 'Rank', icon: Trophy },
   { to: '/profile', label: 'Profil', icon: User },
 ] as const;

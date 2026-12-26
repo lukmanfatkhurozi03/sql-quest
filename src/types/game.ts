@@ -186,3 +186,44 @@ export interface LevelTutorial {
   outputTable: TutorialExampleTable;
   takeaways: string[];
 }
+
+export type JobSector =
+  | 'pemerintahan'
+  | 'kesehatan'
+  | 'logistik'
+  | 'lingkungan'
+  | 'inventori'
+  | 'pendidikan';
+
+export interface JobTicket {
+  id: string;
+  orderIndex: number;
+  title: string;
+  difficulty: Difficulty;
+  topics: string[];
+  requesterName: string;
+  requesterRole: string;
+  ticketMessage: string;
+  expectedColumnsNote: string;
+  solutionSql: string;
+  hints: string[];
+  explanationMd: string;
+  gradingConfig: GradingConfig;
+  xpReward: number;
+  helperChips: string[];
+}
+
+export interface JobContract {
+  id: string;
+  slug: string;
+  organization: string;
+  city: string;
+  sector: JobSector;
+  sectorLabel: string;
+  accentColor: string;
+  summary: string;
+  datasetContext: string;
+  setupSql: string;
+  schemaPreview: TableSchemaPreview[];
+  tickets: JobTicket[];
+}
