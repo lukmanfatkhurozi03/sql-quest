@@ -49,7 +49,7 @@ function SectorIcon({ sector }: { sector: JobSector }) {
 
 export function JobBoardPage() {
   const [selectedSector, setSelectedSector] = useState<'all' | JobSector>('all');
-  const progress = useGameStore((s) => s.progress);
+  const progress = useGameStore((s) => s.jobProgress);
 
   const totalTickets = JOB_CONTRACTS.reduce((acc, j) => acc + j.tickets.length, 0);
   const completedTickets = JOB_CONTRACTS.reduce(

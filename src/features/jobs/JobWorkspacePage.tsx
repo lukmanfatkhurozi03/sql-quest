@@ -36,7 +36,7 @@ export function JobWorkspacePage() {
     [jobSlug],
   );
 
-  const progress = useGameStore((s) => s.progress);
+  const progress = useGameStore((s) => s.jobProgress);
   const recordJobTicketCompletion = useGameStore((s) => s.recordJobTicketCompletion);
 
   const [ticketIndex, setTicketIndex] = useState(0);

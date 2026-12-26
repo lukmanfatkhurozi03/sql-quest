@@ -13,7 +13,6 @@ import {
   Trophy,
 } from 'lucide-react';
 import { BADGES, LEVELS, getRankInfo } from '@/data/curriculum';
-import { JOB_CONTRACTS } from '@/data/jobs';
 import { CharacterSprite } from '@/features/game/stage/CharacterSprite';
 import { sfx } from '@/lib/audio/sfx';
 import { useGameStore } from '@/store/gameStore';
@@ -69,9 +68,7 @@ export function ProfilePage() {
   };
 
   const rank = getRankInfo(profile.totalXp);
-  const totalChallenges =
-    LEVELS.length + JOB_CONTRACTS.reduce((acc, j) => acc + j.tickets.length, 0);
-  const completedCount = Object.values(progress).filter((p) => p.status === 'completed').length;
+  const completedCount = LEVELS.filter((l) => progress[l.id]?.status === 'completed').length;
 
   const handleSaveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -180,8 +177,8 @@ export function ProfilePage() {
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { label: 'TOTAL XP', val: `${profile.totalXp}` },
-              { label: 'BINTANG', val: `${profile.totalStars}/${totalChallenges * 3}` },
-              { label: 'SELESAI', val: `${completedCount}/${totalChallenges}` },
+              { label: 'BINTANG', val: `${profile.totalStars}/${LEVELS.length * 3}` },
+              { label: 'MISI SELESAI', val: `${completedCount}/${LEVELS.length}` },
               { label: 'BEST STREAK', val: `${profile.longestStreak} HARI` },
             ].map((s) => (
               <div key={s.label} className="neo-panel p-3 text-center">

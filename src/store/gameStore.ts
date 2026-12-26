@@ -5,6 +5,22 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase/client';
 import type { LeaderboardEntry, LevelProgress, PlayerProfile } from '@/types/game';
 
 const GUEST_STORAGE_KEY = 'sql_quest_guest_state_v1';
+const JOBS_STORAGE_KEY = 'sql_quest_jobs_progress_v1';
+
+function loadJobsProgress(): Record<string, LevelProgress> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(JOBS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, LevelProgress>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveJobsProgress(data: Record<string, LevelProgress>) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(JOBS_STORAGE_KEY, JSON.stringify(data));
+}
 
 interface GuestPersistedState {
   profile: PlayerProfile;
@@ -88,6 +104,7 @@ function evaluateBadges(
 interface GameStoreState {
   profile: PlayerProfile;
   progress: Record<string, LevelProgress>;
+  jobProgress: Record<string, LevelProgress>;
   unlockedBadges: string[];
   muted: boolean;
   authLoading: boolean;
@@ -115,10 +132,12 @@ interface GameStoreState {
 }
 
 const initialGuest = loadGuestState();
+const initialJobs = loadJobsProgress();
 
 export const useGameStore = create<GameStoreState>((set, get) => ({
   profile: initialGuest.profile,
   progress: initialGuest.progress,
+  jobProgress: initialJobs,
   unlockedBadges: initialGuest.unlockedBadges,
   muted: sfx.isMuted(),
   authLoading: isSupabaseConfigured,
@@ -315,15 +334,25 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   recordJobTicketCompletion: async ({ ticketId, sql, stars, xpReward, attempts, hintsUsed }) => {
-    // Reuses the same progression & Supabase RPC pipeline cleanly
-    return get().recordLevelCompletion({
-      levelId: ticketId,
-      sql,
-      stars,
-      baseXp: xpReward,
-      attempts,
-      hintsUsed,
-    });
+    // Mode Proyek independen dari Leaderboard & Supabase: simpan progres kontrak secara lokal di browser
+    const state = get();
+    const prev = state.jobProgress[ticketId];
+    const updatedJobs: Record<string, LevelProgress> = {
+      ...state.jobProgress,
+      [ticketId]: {
+        levelId: ticketId,
+        status: 'completed',
+        stars: Math.max(prev?.stars ?? 0, stars),
+        bestSql: sql,
+        attemptsCount: (prev?.attemptsCount ?? 0) + attempts,
+        hintsUsed: prev ? Math.min(prev.hintsUsed, hintsUsed) : hintsUsed,
+        xpEarned: xpReward,
+        completedAt: prev?.completedAt ?? new Date().toISOString(),
+      },
+    };
+    saveJobsProgress(updatedJobs);
+    set({ jobProgress: updatedJobs });
+    return { xpDelta: 0, newlyUnlockedBadges: [] };
   },
 
   signOut: async () => {
